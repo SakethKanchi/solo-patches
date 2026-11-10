@@ -1,0 +1,118 @@
+# Image maintainer documents this exact tag, JDK 21 and Android SDK 36:
+# https://github.com/MobileDevOps/android-sdk-image/blob/36.1.0/README.md
+# https://github.com/MobileDevOps/android-sdk-image/blob/36.1.0/Dockerfile
+# Configure v*-beta.* protected tags (Maintainers only), protected GitHub Packages
+# read credentials, and masked/hidden protected MORPHE_SIGNING_KEY scoped to beta.
+# Keep MR protected-resource access disabled; never run fork MR code with secrets.
+# Public project/package downloads and duplicate-package prevention are prerequisites.
+# https://docs.gitlab.com/user/project/protected_tags/
+# https://docs.gitlab.com/ci/variables/#protect-a-cicd-variable
+
+stages:
+  - check
+  - build
+  - publish
+
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-beta\.[1-9][0-9]*$/ && $CI_COMMIT_REF_PROTECTED == "true" && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+    - if: '$CI_COMMIT_BRANCH && ($CI_PIPELINE_SOURCE == "push" || $CI_PIPELINE_SOURCE == "web")'
+    - when: never
+
+default:
+  image: mobiledevops/android-sdk-image:36.1.0
+
+variables:
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle-ci"
+  GRADLE_OPTS: "-Xmx256m -XX:ActiveProcessorCount=2 -Dorg.gradle.daemon=false"
+
+checks:
+  stage: check
+  timeout: 10m
+  script:
+    - python3 scripts/check_readme_generator.py
+    - python3 scripts/check_release.py
+
+.gradle_build:
+  stage: build
+  timeout: 1h
+  # All heavy jobs and publication share one project-wide lock, including across pipelines.
+  # https://docs.gitlab.com/ci/resource_groups/
+  resource_group: solo-patches-heavy
+  cache:
+    key: gradle-protected
+    paths:
+      - .gradle-ci/caches/modules-2/
+      - .gradle-ci/wrapper/
+  before_script:
+    - test -n "${GITHUB_ACTOR:-}" && test -n "${GITHUB_TOKEN:-}"
+    - java -version
+    # SDK image accepts Android licenses; install AGP 9.1's documented stable build tools.
+    # https://developer.android.com/tools/sdkmanager#install-packages
+    - sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+build:
+  extends: .gradle_build
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+    - when: never
+  script:
+    - >-
+      ./gradlew --no-daemon --no-parallel --max-workers=2
+      '-Dorg.gradle.jvmargs=-Xmx2g -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'
+      -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false
+      -Pkotlin.compiler.execution.strategy=in-process
+      :patches:clean :patches:buildAndroid :patches:generatePatchesList :patches:checkPatchListGenerator
+
+build_beta:
+  extends: .gradle_build
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-beta\.[1-9][0-9]*$/ && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+    - when: never
+  environment:
+    name: beta
+    action: prepare
+  script:
+    - test -n "${MORPHE_SIGNING_KEY:-}"
+    - cp patches-list.json .reviewed-patches-list.json
+    - >-
+      ./gradlew --no-daemon --no-parallel --max-workers=2
+      '-Dorg.gradle.jvmargs=-Xmx2g -XX:ActiveProcessorCount=2 -Dfile.encoding=UTF-8'
+      -Dorg.gradle.workers.max=2 -Dorg.gradle.parallel=false
+      -Pkotlin.compiler.execution.strategy=in-process
+      :patches:clean :patches:buildAndroid :patches:generatePatchesList
+      :patches:checkPatchListGenerator :patches:checkBundleSignature
+    - cmp patches-list.json .reviewed-patches-list.json
+    - rm .reviewed-patches-list.json
+    - >-
+      python3 scripts/prepare_release.py
+      --tag "$CI_COMMIT_TAG" --project-url "$CI_PROJECT_URL"
+      --bundle "patches/build/libs/patches-${CI_COMMIT_TAG#v}.mpp"
+      --patch-list patches-list.json --public-key morphe-signing.pub
+      --notes CHANGELOG.md --source-metadata patches-bundle.json --output dist
+  artifacts:
+    name: "solo-patches-$CI_COMMIT_TAG"
+    expire_in: 14 days
+    paths:
+      - dist/
+
+publish_beta:
+  stage: publish
+  timeout: 30m
+  resource_group: solo-patches-heavy
+  needs:
+    - job: build_beta
+      artifacts: true
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)-beta\.[1-9][0-9]*$/ && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PIPELINE_SOURCE != "merge_request_event"'
+      when: manual
+      allow_failure: false
+    - when: never
+  manual_confirmation: "Publish this signed opt-in beta to the public GitLab package registry and create its release?"
+  environment:
+    name: beta
+    url: "$CI_PROJECT_URL/-/releases/$CI_COMMIT_TAG"
+  script:
+    # Uses CI_JOB_TOKEN only; anonymous downloads must pass before the release is created.
+    - python3 scripts/publish_release.py --directory dist --source-metadata patches-bundle.json

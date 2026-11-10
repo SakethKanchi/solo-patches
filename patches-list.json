@@ -1,0 +1,222 @@
+{
+  "NOTE": "Generated from the compiled patch bundle by ./gradlew generatePatchesList. Regenerate this file when preparing a release; do not edit patch entries by hand.",
+  "version": "1.0.0-beta.1",
+  "patches": [
+    {
+      "name": "Custom fonts",
+      "description": "Adds separate private TTF/OTF imports for native app text and reader text in Settings > Patch controls.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable Firebase Analytics",
+      "description": "Deactivates Firebase Analytics collection in this build. Other trackers, anti-tamper reports and reading statistics stay unchanged. Repatch to restore collection; this is not ban protection.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Disable reader reward timer",
+      "description": "Adds a switch to hide the reader's corner widget and stop its timer. Reading rewards from this timer stop while disabled.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide ads",
+      "description": "Hides the launch splash promotion, reader bottom banner, chapter-end ad, Library promoted book and daily recommendation. Opt-in rewarded ads stay available.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Hide popups",
+      "description": "Hides promotional and nag popups: home campaign popups and floating banners, the automatic check-in modal, notification permission nags, automatic rating prompts and the popups shown when leaving the reader. Purchase and login dialogs are left as they are.",
+      "default": true,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Main navigation controls",
+      "description": "Adds persistent reorder and show/hide controls for the main bottom tabs. Keeps Library, Profile and native Writing availability intact.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "Material You colors",
+      "description": "Adds wallpaper-based native app colors and a separate reader page/text palette on Android 12+. Preserves saved reader presets and layouts.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
+      "name": "WebNovel GmsCore compatibility",
+      "description": "Adapts WebNovel's Google SDK availability check and sign-in protocol for GmsCore. Requires the external GmsCore support (MicroG) patch and installed app.revanced.android.gms.",
+      "default": false,
+      "category": null,
+      "compatiblePackages": [
+        {
+          "packageName": "com.qidian.Int.reader",
+          "name": "WebNovel",
+          "description": null,
+          "apkFileType": "APKM",
+          "appIconColor": "#28FFF2",
+          "signatures": null,
+          "formFactor": "MOBILE",
+          "targets": [
+            {
+              "version": "8.24.2",
+              "versionCodes": null,
+              "isExperimental": false,
+              "minSdk": null,
+              "description": null
+            }
+          ]
+        }
+      ],
+      "options": []
+    }
+  ]
+}
