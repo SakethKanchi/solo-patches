@@ -86,7 +86,7 @@ No. Purchases, memberships, rewarded ads, server-side content access and indepen
 
 ### Can my account be banned?
 
-Modified apps can violate WebNovel's terms and lead to restrictions, bans, broken login or data loss. **There is no anti-ban protection.** Firebase Analytics deactivation does not hide a modified client. Trust the patch source and GmsCore provider before granting account access.
+Modified apps can violate WebNovel's terms and lead to restrictions, bans, broken login or data loss. **There is no anti-ban protection.** Firebase Analytics deactivation does not hide a modified client. Trust the patch source and GmsCore provider before granting account access. **You use these patches at your own risk and accept responsibility for any resulting bans or account restrictions. The project maintainers are not responsible for those outcomes.**
 
 ### How do updates work?
 
