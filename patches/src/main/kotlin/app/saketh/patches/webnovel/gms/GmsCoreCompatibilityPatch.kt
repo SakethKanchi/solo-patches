@@ -9,6 +9,8 @@ import app.morphe.patcher.patch.patch
 import app.morphe.patcher.util.returnEarly
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
+import app.template.patches.shared.gms.gmsCorePatch
+import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -40,10 +42,11 @@ private object GoogleSignInIntentFingerprint : Fingerprint(
 val gmsCoreCompatibilityPatch = patch(
     name = "WebNovel GmsCore compatibility",
     description = "Adapts WebNovel's Google SDK availability check and sign-in protocol for GmsCore. " +
-        "Requires the external GmsCore support (MicroG) patch and installed app.revanced.android.gms.",
+        "Includes the required signature and GmsCore patches. Requires installed app.revanced.android.gms.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
+    dependsOn(spoofSignatureVerificationPatch, gmsCorePatch)
 
     finalize {
         GoogleSignInIntentFingerprint.method.apply {

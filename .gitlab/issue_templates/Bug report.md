@@ -6,7 +6,7 @@ Describe whether patching, installation, startup or an in-app control failed. Gi
 
 - WebNovel version, package and input format/source (no APK/APKM upload):
 - Solo Patches bundle version:
-- External bundle version and selected patches/options:
+- External bundle version and selections, only for older two-source builds:
 - Morphe Manager or CLI version:
 - Android version:
 - Local patch selections and relevant Patch controls switches:

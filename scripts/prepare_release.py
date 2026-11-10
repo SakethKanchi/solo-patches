@@ -160,10 +160,12 @@ def main():
         description = (
             f"# Solo Patches {args.tag} — opt-in beta\n\n"
             "WebNovel com.qidian.Int.reader 8.24.2 APKM only. Patch bundles and source only; no app APKs.\n\n"
-            "Manager multi-source patching is not yet proven end-to-end. The required pinned external "
-            "rushiranpise v1.23.1 signature/GmsCore patches and existing app.revanced.android.gms provider "
-            "remain required for Google login; see README before patching. No paywall bypass, anti-ban "
-            "guarantee or fabricated rewards. Enabling the timer-disable switch stops timer-based rewards; independent reading statistics remain.\n\n"
+            "Required signature, original-certificate and GmsCore patches from rushiranpise v1.23.1 "
+            "are included in this bundle. Select WebNovel GmsCore compatibility to include its dependencies. "
+            "An installed trusted app.revanced.android.gms provider remains required. Manager installation "
+            "and fresh integrated-build Google sign-in remain unverified; see README before patching. "
+            "No paywall bypass, anti-ban guarantee or fabricated rewards. Enabling the timer-disable "
+            "switch stops timer-based rewards; independent reading statistics remain.\n\n"
             + notes + "\n"
         )
         source = read_json(args.source_metadata) if args.source_metadata else None

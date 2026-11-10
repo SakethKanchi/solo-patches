@@ -12,10 +12,12 @@
 - Optional complete reader reward-timer disable. **Enabling it stops timer-based reading rewards.** Independent reading statistics, purchases and rewarded ads remain native. Battery savings have not been measured.
 - Optional **Disable Firebase Analytics** patch using the SDK's build-time deactivation setting. Other telemetry and anti-tamper reporting remain unchanged. Repatch without it to restore the original collection policy.
 - Separate UI/reader font imports and resets, retained as experimental. Further font work remains paused.
+- Include rushiranpise v1.23.1 startup-signature, original-certificate and GmsCore patches in the same bundle. WebNovel GmsCore compatibility selects its dependencies automatically and defaults to the required `/BaseSignInActivity;`.
+- Add explicit upstream Credits, pinned source provenance and the runtime dependency's license.
 
 ### Fixed
 
-- WebNovel-specific Google sign-in hub routing when used with the required pinned external GmsCore patch. Real Google authentication and WebNovel's authorization-code exchange remain intact.
+- WebNovel-specific Google sign-in hub routing with the required GmsCore transformation. Real Google authentication and WebNovel's authorization-code exchange remain intact. The earlier external-bundle build reached owner-confirmed login; fresh integrated-build login remains unverified.
 - Reader-exit branch targets and shared insertion labels that previously caused runtime verification failures.
 - Duplicate Kotlin runtime packaging that broke the external startup signature hook.
 - Patch metadata generation for ambiguous bundles, missing versions and literal README descriptions.
@@ -29,6 +31,6 @@
 ### Requirements and limits
 
 - Target WebNovel **8.24.2** (`com.qidian.Int.reader`, publisher-signed APKM).
-- Startup and Google sign-in require **Spoof app signature** and **GmsCore support (MicroG)** from rushiranpise **v1.23.1**, plus this bundle's **WebNovel GmsCore compatibility**. Set `mainActivityName=/BaseSignInActivity;` on the external GmsCore patch.
+- Startup and Google sign-in require the included **Spoof app signature**, **GmsCore support (MicroG)** and **WebNovel GmsCore compatibility** patches. Selecting WebNovel compatibility includes its dependencies. The GmsCore default is `mainActivityName=/BaseSignInActivity;`; an installed, trusted `app.revanced.android.gms` provider remains required.
 - Existing installations require the same APK signing key for data-preserving updates. Bundle signing is a separate release-authenticity mechanism.
 - These patches provide no ban protection, paywall bypass, fabricated rewards or future login guarantee. Some decorative gradients, artwork and WebView/Flutter surfaces keep native colors. Comments-only notification filtering is not implemented.

@@ -1,85 +1,123 @@
-# Solo Patches
-
 <p align="center">
-  <img src="docs/assets/solo-patches.jpg" alt="Solo Patches artwork" width="240" height="240">
+  <img src="docs/assets/solo-patches.jpg" alt="Solo Patches artwork" width="190" height="190">
 </p>
 
-Patches for WebNovel **`com.qidian.Int.reader` 8.24.2 APKM**, for use with [Morphe](https://morphe.software). No other app version or input format is supported.
+<h1 align="center">Solo Patches</h1>
 
-**Pre-publication beta preparation:** the intended first public candidate is `v1.0.0-beta.1`, not yet published. The earlier validated local bundle was `1.0.0`; the candidate is a separate build, not a renamed recovery artifact. Releases distribute patch bundles and source only—never stock or patched WebNovel APKs. Local CLI patching has worked; **Morphe Manager's required multi-source workflow has not been verified end to end**. No stable release, remote CI success or account-safety guarantee is claimed.
+<p align="center">Ad blocking, appearance and navigation patches for WebNovel, for use with Morphe.</p>
 
-## Patches
+<p align="center">
+  <a href="https://morphe.software/add-source?gitlab=solo-patches/solo-patches" title="Add Solo Patches to Morphe">
+    <img src="https://img.shields.io/badge/Morphe-Add%20this%20source-00A8FF?style=for-the-badge" alt="Add to Morphe" height="32">
+  </a>
+</p>
 
-| Patch | Scope and defaults |
-| --- | --- |
-| **Hide ads** | Launch splash promotions, reader bottom banners, chapter-end ads/placeholders, Library promoted-book slot and daily recommendation banner. Runtime switch starts on; books and manual check-in remain. |
-| **Hide popups** | Home campaigns/banners, Library sale icon, automatic check-in, notification nags, automatic ratings and reader-exit promotions. Runtime switch starts on; manual rating/check-in, purchases and login dialogs remain native. |
-| **WebNovel GmsCore compatibility** | WebNovel-specific Google sign-in routing/availability adaptation. Requires both external compatibility patches and the provider below; no runtime switch. |
-| **Material You colors** | Optional native app and separate reader-page/text colors on Android 12+. App theming starts off; reader override defaults on when app theming is enabled. Preserves saved native reader presets. Not a Material 3 layout replacement. |
-| **Main navigation controls** | Reorder bottom tabs; hide Featured, Writing or Explore. Library/Profile stay reachable; native Writing availability and promotional replacements remain. |
-| **Disable reader reward timer** | Adds an opt-in runtime switch, off initially, that stops the corner farming controller/ticker—not just its widget. **Enabling it stops timer-based reading rewards.** Independent reading statistics remain native; no battery-saving claim. |
-| **Custom fonts** | Experimental retained UI/reader TTF/OTF imports, previews and resets. **Further font work is deferred; leave unselected unless deliberately testing it.** |
-| **Disable Firebase Analytics** | Optional, unselected by default: deactivates Firebase Analytics collection in the patched build. No runtime switch; repatch to change it. Does not disable Firebase Auth/FCM, Facebook, AppsFlyer, Knobs, anti-tamper reports or independent reading accounting. Not anti-ban protection; runtime traffic reduction has not been verified. |
+<p align="center">
+  <a href="https://gitlab.com/solo-patches/solo-patches/-/releases">Releases</a> ·
+  <a href="https://gitlab.com/solo-patches/solo-patches/-/issues">Issues</a> ·
+  <a href="docs/DEVELOPMENT.md">Building</a>
+</p>
 
-Inline recommendations and user-opened event pages are outside popup blocking. Comments-only push filtering is not implemented. Rewarded ads, purchases and server-side content access are not unlocked or fabricated.
+> **Beta preparation:** source is public; the first patch-bundle release is not published yet. The Add to Morphe link becomes installable when its release assets are available. This is an independent community source, not an official Morphe patch bundle.
 
-## Required compatibility
+**Supported app:** [WebNovel](https://play.google.com/store/apps/details?id=com.qidian.Int.reader) **8.24.2 APKM** (`com.qidian.Int.reader`). Other versions and input formats are not supported.
 
-Use the untouched, publisher-signed **8.24.2 APKM** as input, not an already patched or repacked app. Obtain it lawfully yourself; this repository does not provide it.
+## Contents
 
-The locally working combination requires [rushiranpise's pinned **v1.23.1** bundle](https://github.com/rushiranpise/morphe-patches/releases/tag/v1.23.1), with:
+- [Installing](#installing)
+- [Patches list](#patches-list)
+- [FAQ](#faq)
+- [Reporting bugs](#reporting-bugs)
+- [Building and contributing](#building-and-contributing)
+- [Credits](#credits)
+- [License](#license)
 
-1. **Spoof app signature** for native startup compatibility. Official Morphe **Spoof signature** is a different implementation, not the tested replacement. This does **not** change the APK's actual signing certificate.
-2. **GmsCore support (MicroG)** with **`mainActivityName=/BaseSignInActivity;`**. Do not use the default Activity match.
-3. Solo Patches' **WebNovel GmsCore compatibility**, applied after the external patches, and an installed, trusted **`app.revanced.android.gms`** provider for Google login. That provider's provenance has not been audited by this project; no provider replacement is part of this setup.
+## Installing
 
-Pin the external bundle rather than silently using its latest release. The CLI reports mixed patcher versions for these two bundles; the recorded combination validated locally, not in Manager. Earlier builds failed Google login; the final local login build was confirmed by its owner. Startup or an account picker alone does not prove login works, and future server changes may break it.
+After the first release is published:
 
-## Install an opt-in candidate
-
-**These are instructions for after manual publication, not currently available downloads.** Install Morphe Manager from [its official site](https://morphe.software), then read the candidate's release notes before opting in. Do not patch an important installation without a recovery plan.
-
-1. Open the [candidate release](https://gitlab.com/solo-patches/solo-patches/-/releases/v1.0.0-beta.1) once it exists. Check its version and published `SHA256SUMS`; retain the published `morphe-signing.pub` for bundle-signing identity. The bundle signature is embedded, not a detached `.asc` file. A checksum downloaded with the file detects corruption, not independent publisher trust.
-2. After publication, open [Add Solo Patches to Morphe](https://morphe.software/add-source?gitlab=solo-patches/solo-patches), or use **Sources > + > Remote** with `https://gitlab.com/solo-patches/solo-patches`. For an explicitly pinned beta, paste this direct metadata URL instead:
+1. Install [Morphe Manager](https://morphe.software). Read the [release notes](https://gitlab.com/solo-patches/solo-patches/-/releases) and check the published `SHA256SUMS` and bundle-signing identity, `morphe-signing.pub`.
+2. Use **Add to Morphe** above, or open **Sources > + > Remote** and enter:
    ```text
-   https://gitlab.com/solo-patches/solo-patches/-/releases/v1.0.0-beta.1/downloads/patches-bundle.json
+   https://gitlab.com/solo-patches/solo-patches
    ```
-   The direct URL intentionally pins this beta; the repository source follows its reviewed metadata updates. Alternatively, import `patches-1.0.0-beta.1.mpp` through **Sources > + > Local**; local sources need manual updates.
-3. Import the pinned external **v1.23.1** `.mpp` as another local source. Use **Expert mode** to select patches across both sources. Include the external patches/options and local GmsCore patch exactly as above; choose local UI patches deliberately. Keep Custom fonts off unless testing it.
-4. Select the clean **8.24.2 APKM**, review the patch selections/options and patch. **This multi-source Manager procedure remains unverified.** If Manager cannot expose both sources, preserve external-before-local ordering or apply the activity option, stop; the recorded local CLI method is in [Development](docs/DEVELOPMENT.md#patch-a-local-candidate). Do not drop required compatibility patches to force success.
-5. Install the resulting APK through Manager. **If WebNovel is already installed, proceed only with a safe same-package/same-key update.** A signature conflict is a reason to stop—not to uninstall or clear data. After launch, open **Profile > Settings > Patch controls**.
+   You can also import the release's `.mpp` file through **Sources > + > Local**. Local sources need manual updates.
+3. Choose the untouched, publisher-signed **8.24.2 APKM**. Select **WebNovel GmsCore compatibility** and the features you want. Its included signature, certificate and GmsCore dependencies are automatic. Leave **Custom fonts** unselected unless testing it.
+4. Keep the GmsCore defaults: `gmsCoreVendor=app.revanced.android.gms` and `mainActivityName=/BaseSignInActivity;`. Google sign-in needs an installed, trusted **`app.revanced.android.gms`** provider; the provider itself is not included. Do not also select duplicate compatibility patches from another source.
+5. Patch and install. Open **Profile > Settings > Patch controls** to customize the app.
 
-**Source links remain unusable until publication.** Manager reads root metadata from recognized repository branches (`main`/`dev`), not release assets automatically. The planned reviewed root metadata points to immutable candidate assets; it must be available alongside the published release before repository discovery can work. There is no moving `latest` beta feed. General source behavior is documented in [Morphe's source guide](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md).
+**Updating an existing installation requires the same APK signing key.** Stop on a signature mismatch. Do not uninstall, clear app data or log out as a workaround. This project distributes patches and source only, never WebNovel APKs. Obtain the supported input lawfully yourself.
 
-## Patch controls
+Single-bundle CLI patching passed locally. Manager installation and fresh Google sign-in with the integrated build still need device validation. See [Development](docs/DEVELOPMENT.md#patch-a-local-candidate) for the local method, pinned metadata URL and validation boundaries.
 
-Choices save automatically and only controls compiled into your APK appear. Startup/Google compatibility stay active without a separate Compatibility section. **Reopen app** recreates the activity stack without clearing data or signing out; it is not an OS process restart.
+## Patches list
 
-- **Ads/popups:** reopen Library after changing ad blocking. Manual check-in stays available.
-- **Appearance:** app and reader Material You are separate; reader override depends on app theming. Turn reader override off to restore the saved native preset, then reopen the reader. Some gradients, bitmaps and WebView/Flutter surfaces remain stock. Reader background artwork is hidden only while overriding; saved files/choices stay intact.
-- **Navigation:** use **Reorder tabs**, per-tab visibility or **Reset to stock**. Changes apply on return to the main screen and persist. Reset touches navigation choices only.
-- **Reader:** **Disable reading reward timer** carries a reward-loss warning. Close/reopen the reader after changing it. Turning it off restores native timer behavior; enabling it forfeits that timer's rewards.
+The bundle contains **11 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
 
-**Disable Firebase Analytics** is a build-time selection, not a Patch controls switch. Repatch clean input without it to remove its deactivation flag; any native consent/preferences still apply afterward.
+| Patch | What it does |
+| --- | --- |
+| **Hide ads** | Hides launch promotions, reader ads/placeholders, Library promoted books and the daily recommendation banner. Runtime switch starts on. |
+| **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. Manual check-in, rating and login dialogs remain. Runtime switch starts on. |
+| **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
+| **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Library and Profile remain reachable. |
+| **Disable reader reward timer** | Optional switch that stops the corner controller and ticker, not just its widget. **Enabling it stops timer-based reading rewards.** Starts off; independent reading statistics remain. Battery savings are not measured. |
+| **Disable Firebase Analytics** | Optional build-time deactivation of Firebase Analytics. Does not disable Firebase Auth/FCM, other trackers or anti-tamper reporting. Repatch without it to restore the native collection policy. |
+| **Custom fonts** | Experimental separate UI/reader TTF/OTF imports and resets. Further font work is paused; leave unselected. |
+| **WebNovel GmsCore compatibility** | Adapts WebNovel's classic Google sign-in protocol and includes the three dependencies below automatically. |
+| **Spoof app signature** | Upstream startup compatibility hook. Preserves process-local certificate reads without changing the APK's actual signing certificate or bypassing hardware attestation. |
+| **GmsCore support (MicroG)** | Upstream Google-service routing through the installed GmsCore provider, with WebNovel's activity default. |
+| **Provide Original app certificate** | Upstream dependency that reads the publisher certificate from the untouched input. Leave manual certificate options unset. |
 
-## Updates, privacy and account risk
+Controls save automatically. Reopen Library after changing ad blocking, and reopen the reader after changing its colors or timer. Turning off the reader-color override restores the saved native preset. **Reopen app** recreates the activity stack without clearing data or signing out; it is not an OS process restart.
 
-Keep the APK signing key private and backed up, and use the same key for updates. Bundle verification keys do not replace the APK signing key. A same-key update preserved local data in prior testing; that is not a guarantee against app/server migrations or data loss. Source updates do not modify an already installed APK: repatch clean supported input, review selections and install a compatible same-key update. Do not uninstall, clear app data or log out as an update workaround.
+## FAQ
 
-Patching can violate WebNovel's terms and lead to restrictions, account bans, broken login or data loss. **There is no anti-ban protection.** Trust every patch source and the GmsCore provider before granting account access. Authentication, TLS/certificate pinning, native enforcement, purchases and server-side rewards/content protections are not bypassed. This is not a privacy audit of WebNovel or its dependencies.
+### Do I need rushiranpise's bundle separately?
 
-Local checks cover startup, selected Library controls, navigation, timer and native color behavior. The ten-patch beta APK passed same-key installation, startup, serialized branch checks and the Firebase Analytics metadata/SDK configuration probe. Purchases, rewarded ads, every reader ad placement and server-driven campaign variants remain unverified; reader screenshots did not establish reader-ad visual coverage. No new Google sign-in or traffic-reduction test was performed. See [development validation boundaries](docs/DEVELOPMENT.md#prior-device-validation-boundary).
+No. The required signature, certificate and GmsCore sources from **v1.23.1** are included here. Selecting **WebNovel GmsCore compatibility** includes them automatically. A trusted GmsCore provider is still required for Google sign-in.
 
-## Reports and contributions
+### Does Google sign-in work?
 
-After publication, use [GitLab issues](https://gitlab.com/solo-patches/solo-patches/-/issues) and the bug/feature templates. Include app version/input format, Solo and external bundle versions, Manager/CLI version, Android version, selected patches/options, safe reproduction steps and expected/actual behavior. Report only a short, manually redacted error excerpt if needed—**no account/session/token values, full logs, APKs, app data, chapter text, screen dumps or attachments containing account/reading data**.
+The earlier two-source build reached owner-confirmed Google login. The integrated single-bundle build passed local patching but still needs a fresh device/login check. An account picker alone does not prove successful login. Future server changes or a forced app update can break older versions. The installed provider's provenance has not been independently audited here.
 
-[Contributing](CONTRIBUTING.md) covers changes and privacy-safe reports; [Development](docs/DEVELOPMENT.md) preserves local build, patching and regression methods. Feature requests must preserve authentication, purchases and native/server-side protections.
+### Does this unlock chapters or give free rewards?
 
-## License and credits
+No. Purchases, memberships, rewarded ads, server-side content access and independent reading accounting remain native. Reading activity and ad completion are not fabricated. Manual check-in stays available.
 
-[GNU General Public License v3.0](LICENSE), with inherited branding conditions in [NOTICE](NOTICE). Solo Patches is an independent project, not affiliated with WebNovel, Morphe, ReVanced or Google; those names identify compatibility and prior work only.
+### Can my account be banned?
 
-Based on the [Morphe patches template](https://github.com/MorpheApp/morphe-patches-template). Thanks to [Morphe](https://github.com/MorpheApp), [ReVanced](https://github.com/ReVanced), and [rushiranpise](https://github.com/rushiranpise/morphe-patches) for the required external compatibility patches. [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise provided README/repository-structure references; [HushMessenger](https://github.com/SysAdminDoc/HushMessenger) and [HushGram](https://github.com/SysAdminDoc/HushGram) informed Patch controls design. Original notices remain in LICENSE and NOTICE.
+Modified apps can violate WebNovel's terms and lead to restrictions, bans, broken login or data loss. **There is no anti-ban protection.** Firebase Analytics deactivation does not hide a modified client. Trust the patch source and GmsCore provider before granting account access.
+
+### How do updates work?
+
+Source updates do not change an installed APK. Repatch a clean, supported input and install a same-package, same-key update. Back up your private APK signing key securely; the published bundle verification key is a separate identity.
+
+## Reporting bugs
+
+Use [GitLab issues](https://gitlab.com/solo-patches/solo-patches/-/issues) and the **Bug report** or **Feature request** template. Include the app version/input format, Solo bundle version, Manager/CLI version, Android version, selected options and safe reproduction steps. For older two-source builds, also name the external bundle version.
+
+**Do not submit account/session/token values, signing keys, full logs, APKs, app data, chapter text or private screenshots.** A short, manually redacted error excerpt is enough. Search existing issues first. Comments-only notification filtering is not implemented; font development remains paused.
+
+## Building and contributing
+
+Use JDK 21 and the Android SDK. [Development](docs/DEVELOPMENT.md) covers build credentials, serial low-memory commands, patching and release gates. [Contributing](CONTRIBUTING.md) covers focused changes and privacy-safe reports. [Changelog](CHANGELOG.md) records user-facing changes.
+
+Patch bundles require a separate, manually approved release. Community-directory listing is also separate; an Add to Morphe badge is an installation link, not evidence of review or endorsement.
+
+## Credits
+
+- [rushiranpise and contributors](https://github.com/rushiranpise/morphe-patches): the included signature, certificate and GmsCore patches, fingerprints and Java runtime hooks. Pinned to **v1.23.1**, commit [`92c0fca`](https://github.com/rushiranpise/morphe-patches/commit/92c0fca0ae103a419c7fc61f9c5b8b38b7d6b82a). Local adaptations scope them to WebNovel, set its activity default and declare compatibility dependencies.
+- [jkennethcarino/adobo](https://github.com/jkennethcarino/adobo) and [L-JINBIN/ApkSignatureKillerEx](https://github.com/L-JINBIN/ApkSignatureKillerEx): signature-hook origins credited by the upstream implementation.
+- [LSPosed / AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass): runtime dependency **4.3**, under Apache License 2.0.
+- [Morphe](https://github.com/MorpheApp) and its [patches template](https://github.com/MorpheApp/morphe-patches-template): framework, build tooling and repository base.
+- [ReVanced](https://github.com/ReVanced) and [microG](https://github.com/microg): foundational patching/GmsCore work referenced upstream. No provider APK is distributed here.
+- [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise: README and repository-layout references. No hxreborn patch implementation is imported.
+- [SysAdminDoc's HushMessenger](https://github.com/SysAdminDoc/HushMessenger) and [HushGram](https://github.com/SysAdminDoc/HushGram): Patch controls design references, not imported runtime code.
+
+## License
+
+[GNU General Public License v3.0](LICENSE), with inherited branding conditions in [NOTICE](NOTICE). Original notices are retained. The bundle includes the HiddenApiBypass license at `META-INF/licenses/hiddenapibypass/LICENSE.txt`.
+
+Solo Patches is independent and not affiliated with WebNovel, Morphe, ReVanced or Google. Names identify compatibility and prior work only. No warranty or account-safety guarantee is provided.
 
 Header artwork was supplied by the project owner. No separate artwork license was provided; the code license does not grant rights to third-party artwork.

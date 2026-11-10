@@ -23,28 +23,28 @@ From the repository root, with JDK 21 selected:
   buildAndroid --console=plain
 ```
 
-The bundle is written under `patches/build/libs/`. The Java-only extension excludes `kotlin-stdlib`: packaging another copy generated conflicting D8 outline classes and broke the external signature hook's HiddenApiBypass initialization. Gradle has also reported deprecation notices for a future Gradle 10 upgrade.
+The bundle is written under `patches/build/libs/`. It includes the pinned compatibility sources and their runtime dependency, HiddenApiBypass 4.3. The Java-only extension excludes `kotlin-stdlib`: packaging another copy previously generated conflicting D8 outline classes and broke the signature hook's initialization. Gradle has also reported deprecation notices for a future Gradle 10 upgrade. The imported upstream code retains deprecated Patcher APIs supported by 2.3.0. GPL, upstream notices and the Apache dependency license are packaged under `META-INF/`.
 
 ## Patch a local candidate
 
-This command retains the earlier nine-patch controls baseline and explicitly selects the optional Firebase Analytics patch for a ten-patch candidate. Custom fonts remains unchanged and deferred. Run from the parent `morphe-work` directory, adapting paths only to your reviewed local tools and files:
+This single-bundle command selects the local controls and optional Firebase Analytics deactivation while leaving deferred fonts unselected. **WebNovel GmsCore compatibility** automatically includes the signature, original-certificate and GmsCore dependencies. Run from the parent `morphe-work` directory, adapting paths only to your reviewed local tools and files:
 
 ```sh
 tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
   -jar tools/morphe-desktop-2.1.1-all.jar patch --validate --exclusive \
-  -p tools/patches-1.23.1.mpp -e 'Spoof app signature' \
-  -e 'GmsCore support (MicroG)' -O 'mainActivityName=/BaseSignInActivity;' \
-  -p webnovel-patches/patches/build/libs/patches-1.0.0-beta.1.mpp \
+  -p solo-patches-publish/patches/build/libs/patches-1.0.0-beta.1.mpp \
   -e 'Hide ads' -e 'Hide popups' -e 'WebNovel GmsCore compatibility' \
-  -e 'Custom fonts' -e 'Material You colors' -e 'Main navigation controls' \
+  -e 'Material You colors' -e 'Main navigation controls' \
   -e 'Disable reader reward timer' -e 'Disable Firebase Analytics' \
-  -o out/webnovel-8.24.2-solo-beta.1.apk \
-  -r out/solo-beta.1-result.json apk/webnovel-8.24.2.apkm
+  -o out/webnovel-8.24.2-solo-integrated.apk \
+  -r out/solo-integrated-result.json apk/webnovel-8.24.2.apkm
 ```
 
-Each `-e` applies to the preceding `-p` bundle; each `-O` applies to the preceding `-e` patch. The GmsCore activity option must follow that patch selection. Start with the untouched publisher-signed **8.24.2 APKM**, never an earlier patched output. Keep the APK signing keystore private and backed up; an update needs the same package and signing key. Bundle signing and APK signing are distinct.
+Each `-e` applies to the preceding `-p` bundle; each `-O` applies to the preceding `-e` patch. The included GmsCore patch defaults to `mainActivityName=/BaseSignInActivity;` and `gmsCoreVendor=app.revanced.android.gms`. Do not select duplicate upstream patches from another source. Start with the untouched publisher-signed **8.24.2 APKM**, never an earlier patched output. Keep the APK signing keystore private and backed up; an update needs the same package and signing key. Bundle signing and APK signing are distinct.
 
-The external bundle is pinned to [rushiranpise v1.23.1](https://github.com/rushiranpise/morphe-patches/releases/tag/v1.23.1). The CLI reports mixed patcher versions: external bundle targets Patcher 1.8.0, local bundle targets 2.3.0. The recorded nine-patch combination validated locally despite that warning; this is not proof of Morphe Manager compatibility or future bundle compatibility.
+Only six upstream source files were imported from [rushiranpise v1.23.1, commit 92c0fca](https://github.com/rushiranpise/morphe-patches/tree/92c0fca0ae103a419c7fc61f9c5b8b38b7d6b82a): the certificate extractor, GmsCore patch/fingerprints, signature patch and two Java hooks. Original package names and attribution are retained. Local changes restrict compatibility to WebNovel 8.24.2, set its activity default and declare the finalizer's dependencies. No unrelated patch catalog or provider APK is included. [Credits](../README.md#credits) identifies direct imports separately from design references.
+
+The integrated bundle built with Patcher 2.3.0 and patched the clean APKM with one source and automatic dependencies. That removes the earlier mixed-Patcher source requirement. Fresh device startup/login and Manager installation remain unverified for this integrated output. The previous signed two-source beta and recovery artifacts remain separate, valid evidence for their own builds, not proof for this output. A local build without the private bundle key is unsigned and must not be published as the signed release candidate.
 
 ## Startup and Google sign-in findings
 
@@ -54,15 +54,15 @@ Re-signing even the unchanged original APK caused this native startup error on t
 No implementation found for void com.qidian.QDReader.components.api.Urls.S(int)
 ```
 
-The external **Spoof app signature** dependency extracts the untouched input's publisher certificate. Its [Application hook](https://github.com/rushiranpise/morphe-patches/blob/v1.23.1/extensions/extension/src/main/java/app/template/extension/extension/SignatureHookApp.java) changes framework package-signature deserialization before native initialization. That implementation passed the startup check alone and with local patches. Official Morphe **Spoof signature** rewrites DEX call sites and is not the tested substitute. NPatch was an uninstalled fallback experiment, not a requirement. Certificate-pinning overrides, package cloning, installer spoofing and native-library byte edits were not used.
+The now-included **Spoof app signature** dependency extracts the untouched input's publisher certificate. Its [upstream Application hook](https://github.com/rushiranpise/morphe-patches/blob/v1.23.1/extensions/extension/src/main/java/app/template/extension/extension/SignatureHookApp.java) changes framework package-signature deserialization before native initialization. The earlier external-bundle implementation passed startup alone and with local patches. Official Morphe **Spoof signature** rewrites DEX call sites and is not the tested substitute. NPatch was an uninstalled fallback experiment, not a requirement. Certificate-pinning overrides, package cloning, installer spoofing and native-library byte edits were not used.
 
 Signature spoofing does **not** change the APK's actual signer or the identity seen by a separate Google Play services process. See Google's [client authentication requirements](https://developers.google.com/android/guides/client-auth).
 
-The external **GmsCore support (MicroG)** patch routes calls through `app.revanced.android.gms` and supplies original publisher identity metadata. The tested device already had that provider; its build provenance was not independently audited. Do not replace the provider as an assumed fix. Users must decide whether to trust it before signing in.
+The now-included **GmsCore support (MicroG)** patch routes calls through `app.revanced.android.gms` and supplies original publisher identity metadata. The tested device already had that provider; its build provenance was not independently audited. Do not replace the provider as an assumed fix. Users must decide whether to trust it before signing in.
 
-Set `mainActivityName=/BaseSignInActivity;`: the default Activity fingerprint matched 230 methods, `MainActivity.onCreate` is native, and `BaseSignInActivity.onCreate` has one matching DEX implementation.
+Keep the default `mainActivityName=/BaseSignInActivity;`: the older generic Activity fingerprint matched 230 methods, `MainActivity.onCreate` is native, and `BaseSignInActivity.onCreate` has one matching DEX implementation.
 
-WebNovel uses classic Google Sign-In plus a server authorization-code exchange. An early microG candidate left the button inert because the SDK rejected the provider signature. After availability adaptation, the native hub rejected the rewritten inbound action. Local **WebNovel GmsCore compatibility** restores that inbound action and redirects the hub's outbound Google sign-in intent to the installed GmsCore action/package. Other outbound intents retain superclass behavior; native `onCreate` remains intact. It runs after the external patch and rejects builds without the expected routing change. This follows [Morphe's availability adaptation](https://github.com/MorpheApp/morphe-patches/blob/main/patches/src/main/kotlin/app/morphe/patches/shared/misc/gms/GmsCoreSupportPatch.kt), scoped to this SDK.
+WebNovel uses classic Google Sign-In plus a server authorization-code exchange. An early microG candidate left the button inert because the SDK rejected the provider signature. After availability adaptation, the native hub rejected the rewritten inbound action. Local **WebNovel GmsCore compatibility** restores that inbound action and redirects the hub's outbound Google sign-in intent to the installed GmsCore action/package. Other outbound intents retain superclass behavior; native `onCreate` remains intact. It finalizes after the bundled GmsCore dependency and rejects builds without the expected routing change. This follows [Morphe's availability adaptation](https://github.com/MorpheApp/morphe-patches/blob/main/patches/src/main/kotlin/app/morphe/patches/shared/misc/gms/GmsCoreSupportPatch.kt), scoped to this SDK.
 
 An intermediate build opened an account picker but failed OAuth: opening the picker, reaching `app.revanced.android.gms/org.microg.gms.auth.login.LoginActivity`, or passing startup does not prove successful authentication. On 2026-11-09, the owner completed authentication and confirmed login in `webnovel-8.24.2-google-login.apk`. No assistant selected an account or approved consent. The older `webnovel-8.24.2-adblock.apk` remains known-broken for Google login. No sign-in success is fabricated and no backend exchange is bypassed.
 
@@ -233,6 +233,14 @@ The destination is https://gitlab.com/solo-patches/solo-patches. The local `orig
 5. Review and commit the matching public key, patch list and root bundle metadata with the source. Run the authenticated GitLab CI Lint and protected build before approving a beta tag. Anonymous CI Lint returned HTTP 403 during local preparation.
 6. Review the protected tag's signed artifacts, then explicitly start `publish_beta`. The script uploads only six named patch distributables and creates immutable release links with `CI_JOB_TOKEN`. It does not push metadata commits or distribute WebNovel APKs.
 
-Merge-request jobs run credential-free Python checks. They do not compile authenticated Gradle dependencies. Protected default-branch builds compile patches; protected beta builds also verify signatures and stage reviewed release metadata. These jobs share a heavy-work lock and bounded Gradle settings. Local YAML/model checks passed, but the GitLab runner, container pull, remote publication and Manager multi-source installation remain unverified.
+Merge-request jobs run credential-free Python checks. They do not compile authenticated Gradle dependencies. Protected default-branch builds compile patches; protected beta builds also verify signatures and stage reviewed release metadata. These jobs share a heavy-work lock and bounded Gradle settings. Local YAML/model checks passed. The initial source push started a GitLab pipeline, but its final result, release publication and Manager installation remain unverified.
 
 For another candidate version, pass `-PreleaseVersion=MAJOR.MINOR.PATCH-beta.N` while building, or let protected tag CI derive it from `CI_COMMIT_TAG`. Keep only one primary bundle in `patches/build/libs` before metadata generation. Preserve recovery outputs before removing generated build files. After building, run `:patches:checkPatchListGenerator :patches:checkBundleSignature`, stage the exact version, and review root metadata before tagging.
+
+## Community directory and Add to Morphe
+
+The [community directory](https://morphe-patches.software/#submit) accepts public GitHub or GitLab repositories through **Submit a bundle**. Its form checks the default branch, then `main`, `master` and `dev`, for a nonempty `patches-list.json`. Generate the catalog from the actual bundle and publish it with the source before submission. Submit `https://gitlab.com/solo-patches/solo-patches`, identify yourself as the maintainer, and describe the supported WebNovel target. The form has optional email/notes and may require a CAPTCHA. No submission was made during local preparation. Directory maintainers decide inclusion.
+
+Publish and verify the matching signed `.mpp`, immutable download URLs, public key and root `patches-bundle.json` before advertising installation. Test Manager source discovery and the integrated app's startup/login separately. A directory entry does not make Solo Patches part of the pre-installed Morphe source and does not establish Morphe review or endorsement.
+
+The README follows [hxreborn's header/badge pattern](https://github.com/hxreborn/morphe-patches) and [rushiranpise's installation, patch-list, FAQ and credits structure](https://github.com/rushiranpise/morphe-patches). The Add to Morphe button uses the documented GitLab deep link `https://morphe.software/add-source?gitlab=solo-patches/solo-patches`. This is an install link, not an approval badge. It needs no directory approval, but installation cannot succeed until the referenced release assets exist. See [Morphe's source guide](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md#remote).
