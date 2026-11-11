@@ -49,8 +49,9 @@ checks:
     - test -n "${GITHUB_ACTOR:-}" && test -n "${GITHUB_TOKEN:-}"
     - java -version
     # SDK image accepts Android licenses; install AGP 9.1's documented stable build tools.
+    # Its relocated cmdline-tools cannot infer the SDK root, so pass the image's ANDROID_SDK_ROOT.
     # https://developer.android.com/tools/sdkmanager#install-packages
-    - sdkmanager "platforms;android-36" "build-tools;36.0.0"
+    - sdkmanager --sdk_root="$ANDROID_SDK_ROOT" "platforms;android-36" "build-tools;36.0.0"
 
 build:
   extends: .gradle_build
