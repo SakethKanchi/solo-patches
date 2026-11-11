@@ -1,7 +1,5 @@
 package app.saketh.patches.webnovel.fonts
 
-import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
@@ -12,9 +10,15 @@ import app.morphe.patcher.util.findFreeRegister
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
 import app.saketh.patches.webnovel.controls.patchControlsRuntime
 import app.saketh.patches.webnovel.controls.registerFeature
+import app.saketh.patches.webnovel.reader.ReaderTypefaceFingerprint
+import app.saketh.patches.webnovel.reader.invalidateCall
+import app.saketh.patches.webnovel.reader.readerPaintFontsFingerprint
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val HOOKS = "Lapp/saketh/extension/fonts/FontHooks;"
 private const val TYPEFACE = "Landroid/graphics/Typeface;"
@@ -31,23 +35,30 @@ val customFontsPatch = patch(
 
     execute {
         registerFeature("custom_fonts")
+        val reader = ReaderTypefaceFingerprint.method
+        val fonts = ReaderTypefaceFingerprint.classDef
+        // The native UI faces are the font class's system "sans-serif" families.
+        val ui = fonts.methods.filter { method ->
+            method.returnType == TYPEFACE && method.parameterTypes == listOf(CONTEXT) &&
+                method.implementation?.instructions.orEmpty().any {
+                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string?.startsWith("sans-serif") == true
+                }
+        }
+        check(ui.size == 4) { "Expected four native UI typefaces, found ${ui.map { it.name }}" }
+
+        val paints = readerPaintFontsFingerprint()
+        val invalidate = paints.classDef.invalidateCall()
         // The reader's empty-selection fallback must not inherit the UI font.
-        Fingerprint(
-            definingClass = "Lvr/a;",
-            name = "z0",
-            returnType = "V",
-            parameters = emptyList(),
-            filters = listOf(methodCall(definingClass = "Lcom/qidian/QDReader/utils/q;", name = "o")),
-        ).let { fallback ->
-            val index = fallback.instructionMatches.single().index
-            val register = fallback.method.getInstruction<FiveRegisterInstruction>(index).registerC
-            fallback.method.replaceInstruction(index,
+        paints.method.apply {
+            val selected = paints.instructionMatches.single().index
+            val index = implementation!!.instructions.withIndex().first { (index, instruction) ->
+                val call = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+                index > selected && call?.definingClass == fonts.type && ui.any { it.name == call.name }
+            }.index
+            val register = getInstruction<FiveRegisterInstruction>(index).registerC
+            replaceInstruction(index,
                 "invoke-static { v$register }, $HOOKS->readerFallbackTypeface($CONTEXT)$TYPEFACE")
         }
-        val fonts = mutableClassDefBy("Lcom/qidian/QDReader/utils/q;")
-        val reader = fonts.methods.single { it.name == "k" && it.returnType == TYPEFACE }
-        val ui = fonts.methods.filter { it.name in setOf("l", "m", "n", "o") && it.returnType == TYPEFACE }
-        check(ui.size == 4)
         (ui + reader).forEach { method ->
             val target = if (method == reader) "readerTypeface" else "uiTypeface"
             method.implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }
@@ -101,9 +112,8 @@ val customFontsPatch = patch(
             method.implementation!!.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
                 .map { it.index }.reversed().forEach { index ->
                     // Reuse the reader's own paint-cache invalidation before its next screen opens.
-                    method.hookAt(index, "invoke-static {}, Lvr/a;->A0()V")
+                    method.hookAt(index, invalidate)
                 }
         }
     }
 }
-

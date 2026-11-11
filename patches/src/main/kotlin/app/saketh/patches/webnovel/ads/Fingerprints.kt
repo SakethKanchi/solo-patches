@@ -64,28 +64,26 @@ internal object ChapterEndAdRendererFingerprint : Fingerprint(
 /** Uses the native no-market-data branch to remove the promoted shelf slot. */
 internal object LibraryPromotedBookFingerprint : Fingerprint(
     definingClass = "Lcom/qidian/Int/reader/fragment/ReadsFragment;",
-    name = "e1",
     returnType = "V",
     parameters = listOf("Lcom/qidian/QDReader/components/entity/LibraryReadingTimeItem;"),
     filters = listOf(methodCall(name = "getFirstBookInfo")),
 )
 
-/** Cached promotional slots are reinserted after shelf updates and edit-mode changes. */
+/** Cached promotional slots are reinserted at the head of the shelf after updates and edit-mode changes. */
 internal object LibraryCachedPromotedBookFingerprint : Fingerprint(
     definingClass = "Lcom/qidian/Int/reader/fragment/ReadsFragment;",
-    name = "H0",
     returnType = "V",
     parameters = listOf("Lcom/qidian/QDReader/components/entity/BookShelfItem;"),
+    filters = listOf(methodCall(definingClass = "Ljava/util/ArrayList;", name = "add", parameters = listOf("I", "Ljava/lang/Object;"))),
 )
 
 /** The first daily lookup is the native show/hide decision, before binding/reporting. */
 internal object LibraryDailyRecommendationFingerprint : Fingerprint(
-    definingClass = "Lcom/qidian/Int/reader/bookshelf/b0;",
-    name = "c1",
+    isStatic = false,
     returnType = "V",
     parameters = listOf("Lcom/qidian/QDReader/components/entity/LibraryReadingTimeItem;"),
-    filters = listOf(methodCall(
-        definingClass = "Lcom/qidian/QDReader/components/entity/LibraryReadingTimeItem;",
-        name = "getDaily",
-    )),
+    filters = listOf(
+        methodCall(definingClass = "Lcom/qidian/QDReader/components/entity/LibraryReadingTimeItem;", name = "getDaily"),
+        methodCall(definingClass = "Lcom/qidian/Int/reader/view/LibraryDailyGuideView;", name = "setLibraryReadingTimeItem"),
+    ),
 )

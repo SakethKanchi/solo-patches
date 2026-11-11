@@ -27,15 +27,15 @@ private object GoogleServicesAvailabilityFingerprint : Fingerprint(
     parameters = listOf("Landroid/content/Context;", "I"),
 )
 
+/** Builds the classic Google Sign-In intent. Its log tag names the public API it implements. */
 private object GoogleSignInIntentFingerprint : Fingerprint(
-    definingClass = "Lcom/google/android/gms/auth/api/signin/internal/zzh;",
-    name = "zzc",
     isStatic = true,
     returnType = "Landroid/content/Intent;",
     parameters = listOf(
         "Landroid/content/Context;",
         "Lcom/google/android/gms/auth/api/signin/GoogleSignInOptions;",
     ),
+    strings = listOf("getSignInIntent()"),
 )
 
 @Suppress("unused")
