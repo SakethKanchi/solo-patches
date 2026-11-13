@@ -93,7 +93,7 @@ def main():
                 headers["Content-Length"] = str(os.fstat(data.fileno()).st_size)
             return authenticated.open(Request(url, data=data, headers=headers, method=method), timeout=120)
 
-        release_url = f"{api.rstrip('/')}/projects/{project_id}/releases"
+        release_url = f"{API}/projects/{project_id}/releases"
         try:
             with api_request("GET", f"{release_url}/{tag}"):
                 raise ValueError("Release already exists; existing releases are never modified")
