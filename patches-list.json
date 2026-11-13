@@ -1,6 +1,6 @@
 {
   "NOTE": "Generated from the compiled patch bundle by ./gradlew generatePatchesList. Regenerate this file when preparing a release; do not edit patch entries by hand.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "patches": [
     {
       "name": "Custom fonts",
@@ -148,7 +148,7 @@
     },
     {
       "name": "Hide ads",
-      "description": "Hides the launch splash promotion, reader bottom banner, chapter-end ad, Library promoted book and daily recommendation. Opt-in rewarded ads stay available.",
+      "description": "Hides the launch splash promotion, bottom-bar campaign button, reader bottom banner, chapter-end ad, Library promoted book and daily recommendation. Opt-in rewarded ads stay available.",
       "default": true,
       "category": null,
       "compatiblePackages": [

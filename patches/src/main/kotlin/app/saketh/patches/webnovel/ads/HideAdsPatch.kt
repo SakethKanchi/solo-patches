@@ -1,22 +1,26 @@
 package app.saketh.patches.webnovel.ads
 
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.patch
 import app.saketh.patches.webnovel.controls.patchControlsRuntime
 import app.saketh.patches.webnovel.controls.registerFeature
 import app.saketh.patches.webnovel.controls.whenEnabled
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
+import app.saketh.patches.webnovel.navigation.MainTabAvailabilityFingerprint
 import app.morphe.patcher.util.smali.ExternalLabel
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val AD_POSITION_CLASS = "Lcom/qidian/QDReader/components/entity/AdPosition;"
 
 @Suppress("unused")
 val hideAdsPatch = patch(
     name = "Hide ads",
-    description = "Hides the launch splash promotion, reader bottom banner, chapter-end ad, " +
-        "Library promoted book and daily recommendation. Opt-in rewarded ads stay available.",
+    description = "Hides the launch splash promotion, bottom-bar campaign button, reader bottom banner, " +
+        "chapter-end ad, Library promoted book and daily recommendation. Opt-in rewarded ads stay available.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
@@ -43,6 +47,27 @@ val hideAdsPatch = patch(
                 const/16 v$register, 0x0
                 goto :decision
             """, ExternalLabel("original", resultIndex - 1), ExternalLabel("decision", resultIndex + 1))
+        }
+
+        // A server tab type of 2 replaces the middle Writing tab with a campaign image.
+        // Any other type takes the app's own no-campaign path: Writing stays visible, the image stays gone.
+        MainTabAvailabilityFingerprint.method.apply {
+            // Search now: Main navigation controls may have inserted hooks since the fingerprint matched.
+            val callIndex = implementation!!.instructions.indexOfFirst {
+                ((it as? ReferenceInstruction)?.reference as? MethodReference)?.name == "getTabType"
+            }
+            check(callIndex >= 0) { "Main tab setup no longer reads the server tab type" }
+            val result = getInstruction<OneRegisterInstruction>(callIndex + 1)
+            check(result.opcode == Opcode.MOVE_RESULT)
+            val register = result.registerA
+            // The tab type lands in this register next, so it is free to hold the setting first.
+            addInstructionsWithLabels(callIndex, """
+                invoke-static {}, Lapp/saketh/extension/controls/PatchSettings;->hideAds()Z
+                move-result v$register
+                if-eqz v$register, :original
+                const/16 v$register, 0x0
+                goto :decision
+            """, ExternalLabel("original", callIndex), ExternalLabel("decision", callIndex + 2))
         }
 
         ReaderBottomBannerFingerprint.method.whenEnabled("hideAds", "const/4 v0, 0x0\nreturn v0")

@@ -1,5 +1,5 @@
 allprojects {
     version = providers.gradleProperty("releaseVersion")
-        .orElse("1.0.0")
+        .orElse("1.0.1")
         .get()
 }

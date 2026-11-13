@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1
+
+### Added
+
+- **Hide ads** also removes the server-driven campaign button that replaces the middle bottom tab. The app's own Writing tab returns in its place; hide it with Main navigation controls if unwanted. Restart the app after changing the switch.
+
 ## 1.0.0
 
 ### Added

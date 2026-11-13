@@ -54,7 +54,7 @@ The bundle contains **11 patches for one app**, including the compatibility depe
 
 | Patch | What it does |
 | --- | --- |
-| **Hide ads** | Hides launch promotions, reader ads/placeholders, Library promoted books and the daily recommendation banner. Runtime switch starts on. |
+| **Hide ads** | Hides launch promotions, the bottom-bar campaign button, reader ads/placeholders, Library promoted books and the daily recommendation banner. Runtime switch starts on. |
 | **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. Manual check-in, rating and login dialogs remain. Runtime switch starts on. |
 | **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
 | **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Library and Profile remain reachable. |

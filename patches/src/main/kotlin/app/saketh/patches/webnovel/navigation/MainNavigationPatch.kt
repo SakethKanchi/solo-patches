@@ -109,7 +109,7 @@ val mainNavigationControlsPatch = patch(
 }
 
 /** Decides which main tabs exist from the server tab configuration before the activity lays them out. */
-private object MainTabAvailabilityFingerprint : Fingerprint(
+internal object MainTabAvailabilityFingerprint : Fingerprint(
     definingClass = MAIN,
     returnType = "V",
     parameters = listOf(),
