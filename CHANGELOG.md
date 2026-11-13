@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.0-beta.1
+## 1.0.0
 
 ### Added
 
@@ -25,7 +25,7 @@
 ### Release preparation
 
 - Adopt Solo Patches branding and GitLab-native source, issue and merge-request structure.
-- Prepare bounded, serial builds and manually gated beta bundle publication, with embedded signatures, a public verification key and SHA-256 checksums.
+- Prepare bounded, serial builds and signed bundle publication, with embedded signatures, a public verification key and SHA-256 checksums.
 - Exclude private signing material, credentials, device research and proprietary APKs from publication inputs.
 
 ### Requirements and limits

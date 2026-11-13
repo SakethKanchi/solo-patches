@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Publish an already verified beta artifact from a manually approved protected-tag CI job.
+"""Publish a staged, signed release to GitLab from a maintainer's machine.
 
+Run after prepare_release.py and after pushing the release tag:
+  GITLAB_TOKEN=... python3 scripts/publish_release.py --tag v1.0.0
+GITLAB_TOKEN is a GitLab token with the `api` scope. It is never logged.
 Generic packages: https://docs.gitlab.com/user/packages/generic_packages/
 Release API and direct_asset_path: https://docs.gitlab.com/api/releases/#create-a-release
-No stored personal token, repository writes, app APKs, redirects with credentials or overwrite.
 """
 
 import argparse
@@ -13,7 +15,7 @@ import os
 from pathlib import Path
 import zipfile
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from prepare_release import bundle_details, package_url, project_url, read_json, release_files, sha256, validate_patch_list, version_from_tag
@@ -59,30 +61,32 @@ def validate_distribution(directory, tag, project, source_metadata):
     return version, metadata, sorted(names)
 
 
+PROJECT = "https://gitlab.com/solo-patches/solo-patches"
+API = "https://gitlab.com/api/v4"
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--tag", required=True)
     parser.add_argument("--directory", type=Path, default=Path("dist"))
     parser.add_argument("--source-metadata", type=Path, default=Path("patches-bundle.json"))
     args = parser.parse_args()
     try:
-        if (os.environ.get("CI") != "true" or os.environ.get("CI_COMMIT_REF_PROTECTED") != "true"
-                or os.environ.get("CI_JOB_MANUAL") != "true"
-                or os.environ.get("CI_PIPELINE_SOURCE") not in ("push", "web")):
-            raise ValueError("Publication requires a protected-tag push/web pipeline and its manually started publish job")
-        tag = os.environ.get("CI_COMMIT_TAG", "")
-        project = project_url(os.environ.get("CI_PROJECT_URL", ""))
-        version, metadata, names = validate_distribution(args.directory, tag, project, args.source_metadata)
-        api = os.environ.get("CI_API_V4_URL", "")
-        project_id = os.environ.get("CI_PROJECT_ID", "")
-        package = package_url(api, project_id, project, version)
-        token = os.environ.get("CI_JOB_TOKEN")
+        token = os.environ.get("GITLAB_TOKEN")
         if not token:
-            raise ValueError("CI_JOB_TOKEN is required")
+            raise ValueError("GITLAB_TOKEN is required")
+        tag = args.tag
+        project = PROJECT
+        version, metadata, names = validate_distribution(args.directory, tag, project, args.source_metadata)
         authenticated = build_opener(NoRedirect())
         anonymous = build_opener(HTTPSRedirect())
+        path = quote(urlsplit(project).path.strip("/"), safe="")
+        with anonymous.open(f"{API}/projects/{path}", timeout=120) as response:
+            project_id = str(json.load(response)["id"])
+        package = package_url(API, project_id, project, version)
 
         def api_request(method, url, data=None, content_type=None):
-            headers = {"JOB-TOKEN": token}
+            headers = {"PRIVATE-TOKEN": token}
             if content_type:
                 headers["Content-Type"] = content_type
             if hasattr(data, "fileno"):
@@ -126,7 +130,7 @@ def main():
         for name in names:
             if public_digest(name) != sha256(args.directory / name):
                 raise ValueError(f"Anonymous package verification failed: {name}")
-        release = {"name": f"Solo Patches {tag} — opt-in beta", "tag_name": tag, "description": metadata["description"],
+        release = {"name": f"Solo Patches {tag}", "tag_name": tag, "description": metadata["description"],
                    "assets": {"links": [{"name": name, "url": f"{package}/{name}", "direct_asset_path": f"/{name}", "link_type": "package"} for name in names]}}
         with api_request("POST", release_url, json.dumps(release).encode("utf-8"), "application/json") as response:
             if response.status != 201:

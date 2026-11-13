@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stage one signed, opt-in beta release locally; never publish or change source metadata.
+"""Stage one signed release locally; never publish or change source metadata.
 
-Use --source-metadata patches-bundle.json in CI to enforce the reviewed release metadata.
+Use --source-metadata patches-bundle.json to enforce the reviewed release metadata.
 Signing format: https://github.com/MorpheApp/morphe-patches-gradle-plugin/blob/v2.1.0/src/main/kotlin/app/morphe/patches/gradle/BundleSigning.kt
 Manager schema: https://github.com/MorpheApp/morphe-manager/blob/6bd844d99ef9a13fcae08b68742662ff5bd19f83/app/src/main/java/app/morphe/manager/network/dto/ReleaseAsset.kt
 """
@@ -19,14 +19,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 
-BETA_TAG = re.compile(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)-beta\.[1-9][0-9]*)")
+RELEASE_TAG = re.compile(r"v((?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*))")
 PACKAGE_NAME = "solo-patches"
 
 
 def version_from_tag(tag):
-    match = BETA_TAG.fullmatch(tag)
+    match = RELEASE_TAG.fullmatch(tag)
     if not match or len(tag) > 100:
-        raise ValueError("Tag must be vMAJOR.MINOR.PATCH-beta.N with N >= 1 and no leading zeroes")
+        raise ValueError("Tag must be vMAJOR.MINOR.PATCH with no leading zeroes")
     return match[1]
 
 
@@ -158,7 +158,7 @@ def main():
         if not notes:
             raise ValueError("Release notes must not be empty")
         description = (
-            f"# Solo Patches {args.tag} — opt-in beta\n\n"
+            f"# Solo Patches {args.tag}\n\n"
             "WebNovel com.qidian.Int.reader 8.24.2 APKM only. Patch bundles and source only; no app APKs.\n\n"
             "Required signature, original-certificate and GmsCore patches from rushiranpise v1.23.1 "
             "are included in this bundle. Select WebNovel GmsCore compatibility to include its dependencies. "

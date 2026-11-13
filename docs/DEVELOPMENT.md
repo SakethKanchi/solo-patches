@@ -9,7 +9,7 @@ Solo Patches targets only WebNovel `com.qidian.Int.reader` **8.24.2 APKM**. Publ
 - `scripts/`: offline regression checks, opt-in device probes, release preparation and the relocated `generate_patches_readme.py` catalog generator. The Kotlin patch-list generator lives under `patches/src/main/kotlin/util/`.
 - JDK 21, Android SDK with `ANDROID_HOME` configured, Python 3, and the pinned Morphe Desktop CLI 2.1.1 for the recorded patching flow. Gradle's upstream plugin needs GitHub Packages read access through `GITHUB_ACTOR` and `GITHUB_TOKEN`; supply them privately in the process environment, never in tracked files or reports.
 
-Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The release-preparation version is `1.0.0-beta.1`; the earlier verified recovery bundle remains `1.0.0`. A public beta tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
+Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The release version is `1.0.0`. A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
 
 The historical lab has this repository inside a `morphe-work` directory, with sibling `tools/`, `apk/` and `out/` directories. Those paths below describe that layout, not files shipped by this repository. Configure Java and Android SDK in your shell; the private lab environment file is not a prerequisite to share or source from unreviewed instructions. Never check in app APK/APKM inputs, patched APKs, signing private keys, credentials or device/account dumps.
 
@@ -32,7 +32,7 @@ This single-bundle command selects the local controls and optional Firebase Anal
 ```sh
 tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
   -jar tools/morphe-desktop-2.1.1-all.jar patch --validate --exclusive \
-  -p solo-patches-publish/patches/build/libs/patches-1.0.0-beta.1.mpp \
+  -p solo-patches-publish/patches/build/libs/patches-1.0.0.mpp \
   -e 'Hide ads' -e 'Hide popups' -e 'WebNovel GmsCore compatibility' \
   -e 'Material You colors' -e 'Main navigation controls' \
   -e 'Disable reader reward timer' -e 'Disable Firebase Analytics' \
@@ -172,7 +172,7 @@ The optional catalog command is `python3 scripts/generate_patches_readme.py solo
 The patch-list generator requires exactly one non-source/non-javadoc `.mpp` in `patches/build/libs/`, reads its real manifest, and rejects ambiguity or a missing `Version` before replacing metadata. After building, its isolated regression check needs the actual bundle, CLI and a Gson JAR on the JVM classpath:
 
 ```sh
-python3 scripts/check_patch_list_generator.py 'patches/build/libs/patches-1.0.0-beta.1.mpp:../tools/morphe-desktop-2.1.1-all.jar:/path/to/gson.jar'
+python3 scripts/check_patch_list_generator.py 'patches/build/libs/patches-1.0.0.mpp:../tools/morphe-desktop-2.1.1-all.jar:/path/to/gson.jar'
 ```
 
 Both generator checks use temporary directories and neither publish nor modify the repository's generated metadata.
@@ -198,44 +198,43 @@ The patch does not remove Firebase Auth/FCM or touch Facebook, AppsFlyer, Knobs,
 
 The opt-in device probe accepts `python3 scripts/check_customization.py --scope privacy --firebase-analytics disabled` or `--firebase-analytics native`, matching the build being tested. It checks manifest metadata and the SDK's real configuration without writing account or customization preferences. The disabled check passed on the ten-patch beta APK after failing on the preceding build. Network traffic reduction still needs separate evidence.
 
-## Prepare a candidate release locally
+## Publish a release
 
-This is staging only, not publication. Build a bundle whose real manifest version is `1.0.0-beta.1` and generate a matching `patches-list.json`; do not rename a `1.0.0` recovery bundle into a beta. Bundle signing in pinned plugin 2.1.0 uses an **embedded ZIP-comment signature**, not a detached `.asc`. `morphe-signing.pub` is the public verification key; keep the private key out of the repository and release assets. Configure `MORPHE_SIGNING_KEY` as a masked/hidden, protected CI variable scoped to the `beta` environment. Protect `v*-beta.*` tags for Maintainers only and disable merge-request access to protected resources. No broad stored personal GitLab token is required for publication.
+Releases are built, signed and published from a maintainer's machine. Morphe Manager reads root `patches-bundle.json` on `main`, then downloads its `download_url`, so the release asset must exist before `main` points at it. Bundle signing in pinned plugin 2.1.0 uses an **embedded ZIP-comment signature**. `morphe-signing.pub` is the public verification key; keep the private key out of the repository and release assets, and never regenerate it for an ordinary release.
 
-The staging helper uses Python's standard library and needs no remote project ID or API access. Run from the repository root:
+Run from the repository root, with `VERSION` set to the new version (for example `1.0.0`):
 
 ```sh
-python3 scripts/prepare_release.py \
-  --tag v1.0.0-beta.1 \
+# 1. Build, sign and verify. MORPHE_SIGNING_KEY holds the private bundle-signing key.
+MORPHE_SIGNING_KEY="$(cat /path/to/morphe-signing.key)" ./gradlew -PreleaseVersion=$VERSION \
+  :patches:clean :patches:buildAndroid :patches:generatePatchesList \
+  :patches:checkPatchListGenerator :patches:checkBundleSignature
+
+# 2. Stage the release files into a new, empty dist/.
+python3 scripts/prepare_release.py --tag v$VERSION \
   --project-url https://gitlab.com/solo-patches/solo-patches \
-  --bundle patches/build/libs/patches-1.0.0-beta.1.mpp \
-  --patch-list patches-list.json \
-  --public-key morphe-signing.pub \
-  --notes CHANGELOG.md
+  --bundle patches/build/libs/patches-$VERSION.mpp \
+  --patch-list patches-list.json --public-key morphe-signing.pub --notes CHANGELOG.md
+cp dist/patches-bundle.json patches-bundle.json
+
+# 3. Commit patches-bundle.json and patches-list.json, tag v$VERSION, push only the tag.
+# 4. Upload the files and create the GitLab release (GITLAB_TOKEN: token with `api` scope).
+GITLAB_TOKEN=... python3 scripts/publish_release.py --tag v$VERSION
+
+# 5. Push main. Manager now sees the new version.
 ```
 
-`dist/` must be new or empty. Staged files are `patches-1.0.0-beta.1.mpp`, `morphe-signing.pub`, `patches-list.json`, `patches-bundle.json`, `SHA256SUMS` and `release-notes.md`. There are no stock/patched app APKs in the release.
-
-The helper checks embedded-signature structure and public-key agreement, not cryptographic validity. The required cryptographic gate is `:patches:checkBundleSignature`: it invokes Morphe Patcher's real verifier and rejects tampered, unsigned and unexpected-key inputs. `:patches:verifyBundleSignature` verifies only the current bundle. CI runs the regression gate before staging. A successful staging run alone is not signature-verification evidence. Only the publisher needs `CI_API_V4_URL`/`CI_PROJECT_ID`, and it uses `CI_JOB_TOKEN` rather than a stored broad personal token.
-
-Initial preparation omits `--source-metadata`; a maintainer then explicitly reviews and updates root `patches-bundle.json` from the staged metadata, alongside the matching patch list. Subsequent strict staging/CI adds `--source-metadata patches-bundle.json` to reject inconsistent versions, asset URLs or keys and preserve the reviewed creation timestamp. Release preparation must not publish, auto-commit metadata or silently rewrite mismatched inputs.
-
-Manager repository sources read raw root metadata from `main`/`dev`; publishing assets alone is insufficient. Root metadata must reference immutable release assets and be reviewed before the corresponding tag is published. The direct candidate fallback is `https://gitlab.com/solo-patches/solo-patches/-/releases/v1.0.0-beta.1/downloads/patches-bundle.json`; no moving `latest` feed is used. The first public candidate remains explicitly opt-in with a manual protected-tag publication gate. Local staging proves neither remote CI nor Manager end-to-end behavior.
+`:patches:checkBundleSignature` runs Morphe Patcher's real verifier and rejects tampered, unsigned and wrong-key bundles. `prepare_release.py` checks version, signer and patch-list agreement, writes `patches-$VERSION.mpp`, `morphe-signing.pub`, `patches-list.json`, `patches-bundle.json`, `SHA256SUMS` and `release-notes.md`, and never overwrites existing output. `publish_release.py` uploads those six files to the public generic package `solo-patches/$VERSION`, verifies anonymous downloads, creates the release with `direct_asset_path` links and refuses to modify an existing release. No app APKs are published.
 
 ## GitLab maintainer setup
 
-The destination is https://gitlab.com/solo-patches/solo-patches. The local `origin` points there. Preserve the remote's initial commit when importing or updating this source. Use normal fast-forward pushes or reviewed merge requests. Do not force-push over `main`. Publishing source does not publish a patch bundle or authorize a release.
+The destination is https://gitlab.com/solo-patches/solo-patches. The local `origin` points there. Preserve the remote's initial commit. Use normal fast-forward pushes or reviewed merge requests. Do not force-push over `main`.
 
-1. Protect `main` and the `v*-beta.*` tag pattern. Restrict beta tag creation to maintainers. Disable merge-request access to protected CI resources.
+1. Protect `main`. Disable merge-request access to protected CI resources.
 2. Configure protected GitHub Packages read credentials as `GITHUB_ACTOR` and masked/hidden `GITHUB_TOKEN`. The upstream Gradle plugin still requires GitHub Packages even though this project is hosted on GitLab.
-3. Configure matching `MORPHE_SIGNING_KEY` as masked/hidden, protected and scoped to the `beta` environment. Keep its private file backed up outside public artifacts. Do not regenerate the established signing identity for an ordinary release. Contributors can compile unsigned local bundles without the private key.
-4. Keep package downloads public and disable duplicate generic-package files. Publication checks anonymous download hashes before creating a release. Partial failed publication needs operator review; an already-created release is not overwritten.
-5. Review and commit the matching public key, patch list and root bundle metadata with the source. Run the authenticated GitLab CI Lint and protected build before approving a beta tag. Anonymous CI Lint returned HTTP 403 during local preparation.
-6. Review the protected tag's signed artifacts, then explicitly start `publish_beta`. The script uploads only six named patch distributables and creates immutable release links with `CI_JOB_TOKEN`. It does not push metadata commits or distribute WebNovel APKs.
+3. Keep package downloads public.
 
-Merge-request jobs run credential-free Python checks. They do not compile authenticated Gradle dependencies. Protected default-branch builds compile patches; protected beta builds also verify signatures and stage reviewed release metadata. These jobs share a heavy-work lock and bounded Gradle settings. Local YAML/model checks passed. The initial source push started a GitLab pipeline, but its final result, release publication and Manager installation remain unverified.
-
-For another candidate version, pass `-PreleaseVersion=MAJOR.MINOR.PATCH-beta.N` while building, or let protected tag CI derive it from `CI_COMMIT_TAG`. Keep only one primary bundle in `patches/build/libs` before metadata generation. Preserve recovery outputs before removing generated build files. After building, run `:patches:checkPatchListGenerator :patches:checkBundleSignature`, stage the exact version, and review root metadata before tagging.
+Merge-request jobs run credential-free Python checks. Protected default-branch builds compile patches and regenerate the patch list. These jobs share a heavy-work lock and bounded Gradle settings.
 
 ## Community directory and Add to Morphe
 

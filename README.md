@@ -18,7 +18,7 @@
   <a href="docs/DEVELOPMENT.md">Building</a>
 </p>
 
-> **Beta preparation:** source is public; the first patch-bundle release is not published yet. The Add to Morphe link becomes installable when its release assets are available. This is an independent community source, not an official Morphe patch bundle.
+> This is an independent community source, not an official Morphe patch bundle.
 
 **Supported app:** [WebNovel](https://play.google.com/store/apps/details?id=com.qidian.Int.reader) **8.24.2 APKM** (`com.qidian.Int.reader`). Other versions and input formats are not supported.
 
@@ -33,8 +33,6 @@
 - [License](#license)
 
 ## Installing
-
-After the first release is published:
 
 1. Install [Morphe Manager](https://morphe.software). Read the [release notes](https://gitlab.com/solo-patches/solo-patches/-/releases) and check the published `SHA256SUMS` and bundle-signing identity, `morphe-signing.pub`.
 2. Use **Add to Morphe** above, or open **Sources > + > Remote** and enter:
