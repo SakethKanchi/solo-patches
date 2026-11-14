@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.2
 
 ### Added
 
@@ -9,6 +9,7 @@
 ### Fixed
 
 - **Main navigation controls** opens Library at launch when Featured is hidden, instead of the hidden Featured page.
+- **WebNovel GmsCore compatibility** no longer fails Google sign-in silently. Without an installed, enabled `app.revanced.android.gms` (MicroG RE) it explains what to install. Any other failed sign-in shows Google's error code; cancelling shows nothing.
 
 ## 1.0.1
 

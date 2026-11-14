@@ -55,13 +55,13 @@ The bundle contains **11 patches for one app**, including the compatibility depe
 | Patch | What it does |
 | --- | --- |
 | **Hide ads** | Hides launch promotions, the bottom-bar campaign button, reader ads/placeholders, Library promoted books and the daily recommendation banner. Runtime switch starts on. |
-| **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. Manual check-in, rating and login dialogs remain. Runtime switch starts on. |
+| **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. A separate switch hides the full-screen Featured Works page. Manual check-in, rating and login dialogs remain. Runtime switches start on. |
 | **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
-| **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Library and Profile remain reachable. |
+| **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Opens Library at launch when Featured is hidden. Library and Profile remain reachable. |
 | **Disable reader reward timer** | Optional switch that stops the corner controller and ticker, not just its widget. **Enabling it stops timer-based reading rewards.** Starts off; independent reading statistics remain. Battery savings are not measured. |
 | **Disable Firebase Analytics** | Optional build-time deactivation of Firebase Analytics. Does not disable Firebase Auth/FCM, other trackers or anti-tamper reporting. Repatch without it to restore the native collection policy. |
 | **Custom fonts** | Experimental separate UI/reader TTF/OTF imports and resets. Further font work is paused; leave unselected. |
-| **WebNovel GmsCore compatibility** | Adapts WebNovel's classic Google sign-in protocol and includes the three dependencies below automatically. |
+| **WebNovel GmsCore compatibility** | Adapts WebNovel's classic Google sign-in protocol and includes the three dependencies below automatically. Explains a missing MicroG RE or a failed sign-in instead of doing nothing. |
 | **Spoof app signature** | Upstream startup compatibility hook. Preserves process-local certificate reads without changing the APK's actual signing certificate or bypassing hardware attestation. |
 | **GmsCore support (MicroG)** | Upstream Google-service routing through the installed GmsCore provider, with WebNovel's activity default. |
 | **Provide Original app certificate** | Upstream dependency that reads the publisher certificate from the untouched input. Leave manual certificate options unset. |

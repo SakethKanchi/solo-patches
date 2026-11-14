@@ -2,17 +2,21 @@ package app.saketh.patches.webnovel.gms
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.patch
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.util.returnEarly
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
 import app.template.patches.shared.gms.gmsCorePatch
 import app.template.patches.shared.signature.spoofSignatureVerificationPatch
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -38,15 +42,57 @@ private object GoogleSignInIntentFingerprint : Fingerprint(
     strings = listOf("getSignInIntent()"),
 )
 
+private const val SIGN_IN_HOOKS = "Lapp/saketh/extension/gms/GoogleSignInHooks;"
+private const val SIGN_IN_ACTIVITY = "Lcom/qidian/Int/reader/activity/BaseSignInActivity;"
+
+/** WebNovel's Google sign-in launcher. Returning false makes the caller reset its in-progress state. */
+private object GoogleSignInStartFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf("Landroid/app/Activity;"),
+    strings = listOf("signIn failed: mGoogleSignInClient is null"),
+)
+
+/** Handles the Google sign-in result. Its failure branch passes the status code to a private (I)Z check. */
+private object GoogleSignInResultFingerprint : Fingerprint(
+    definingClass = SIGN_IN_ACTIVITY,
+    returnType = "V",
+    parameters = listOf("Landroid/content/Intent;"),
+    strings = listOf("google_result_data_null"),
+    filters = listOf(methodCall(definingClass = SIGN_IN_ACTIVITY, parameters = listOf("I"), returnType = "Z")),
+)
+
 @Suppress("unused")
 val gmsCoreCompatibilityPatch = patch(
     name = "WebNovel GmsCore compatibility",
     description = "Adapts WebNovel's Google SDK availability check and sign-in protocol for GmsCore. " +
+        "Explains a missing GmsCore provider and failed Google sign-in instead of failing silently. " +
         "Includes the required signature and GmsCore patches. Requires installed app.revanced.android.gms.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
     dependsOn(spoofSignatureVerificationPatch, gmsCorePatch)
+
+    execute {
+        GoogleSignInStartFingerprint.method.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { p1 }, $SIGN_IN_HOOKS->providerReady(Landroid/app/Activity;)Z
+                move-result v0
+                if-nez v0, :start
+                return v0
+            """,
+            ExternalLabel("start", GoogleSignInStartFingerprint.method.implementation!!.instructions[0]),
+        )
+
+        GoogleSignInResultFingerprint.let {
+            val check = it.instructionMatches.single().index
+            val status = it.method.getInstruction<FiveRegisterInstruction>(check).registerD
+            it.method.addInstructions(
+                check,
+                "invoke-static { p0, v$status }, $SIGN_IN_HOOKS->signInFailed(Landroid/app/Activity;I)V",
+            )
+        }
+    }
 
     finalize {
         GoogleSignInIntentFingerprint.method.apply {
