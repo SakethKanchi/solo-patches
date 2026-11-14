@@ -47,6 +47,10 @@ public final class NavigationHooks {
         if (state != null) state.apply();
     }
 
+    public static int startTab(int nativeScreen) {
+        return NavigationPolicy.startTab(nativeScreen, hidden());
+    }
+
     private static State state(Activity activity) {
         PatchSettings.initialize(activity);
         WeakReference<State> saved = STATES.get(activity);

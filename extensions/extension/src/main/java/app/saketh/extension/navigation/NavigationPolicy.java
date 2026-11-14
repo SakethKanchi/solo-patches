@@ -41,6 +41,11 @@ public final class NavigationPolicy {
         return nativeVisibility == 0 && canHide(tab) && hidden.contains(tab) ? 8 : nativeVisibility;
     }
 
+    /** WebNovel's launch screen is usually Featured (screen 1); use Library (screen 0) while Featured is hidden. */
+    public static int startTab(int nativeScreen, Set<String> hidden) {
+        return nativeScreen == 1 && hidden.contains("tabFeature") ? 0 : nativeScreen;
+    }
+
     public static String label(String tab) {
         switch (tab) {
             case "tabLibrary": return "Library";

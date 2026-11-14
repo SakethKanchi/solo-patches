@@ -9,13 +9,15 @@ import app.saketh.patches.webnovel.controls.whenEnabled
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
 
 private const val NOTIFICATION_NAG_CLASS = "Lcom/qidian/QDReader/widget/notification/NotificationDialogUtil;"
+private const val FEATURED_WORKS_CONFIG_CLASS = "Lcom/qidian/QDReader/components/entity/CustomPage;"
 
 @Suppress("unused")
 val hidePopupsPatch = patch(
     name = "Hide popups",
     description = "Hides promotional and nag popups: home campaign popups and floating banners, " +
         "the automatic check-in modal, notification permission nags, automatic rating prompts " +
-        "and the popups shown when leaving the reader. Purchase and login dialogs are left as they are.",
+        "and the popups shown when leaving the reader. Adds a separate switch for the full-screen " +
+        "Featured Works page. Purchase and login dialogs are left as they are.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
@@ -29,6 +31,12 @@ val hidePopupsPatch = patch(
 
         // Use the existing no-campaign branch without changing reading-time or reward data.
         LibraryFloatingPromoFingerprint.method.whenEnabled("hidePopups", "const/4 p1, 0x0")
+
+        // Server config gating the full-screen Featured Works page at launch and its shortcut above the tabs.
+        registerFeature("hide_featured_works")
+        mutableClassDefBy(FEATURED_WORKS_CONFIG_CLASS).methods.single {
+            it.name == "canShow" && it.parameterTypes.isEmpty() && it.returnType == "Z"
+        }.whenEnabled("hideFeaturedWorks", "const/4 v0, 0x0\nreturn v0")
 
         // The app's own "disabled" branch continues normal home screen startup.
         AutoCheckInModalFingerprint.method.whenEnabled("hidePopups", "const/4 v0, 0x0\nreturn v0")

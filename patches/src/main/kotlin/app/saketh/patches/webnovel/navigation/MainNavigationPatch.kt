@@ -10,10 +10,12 @@ import app.saketh.patches.webnovel.controls.patchControlsRuntime
 import app.saketh.patches.webnovel.controls.registerFeature
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.literal
 import app.morphe.patcher.methodCall
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
@@ -27,7 +29,7 @@ private const val MAIN = "Lcom/qidian/Int/reader/MainActivity;"
 @Suppress("unused")
 val mainNavigationControlsPatch = patch(
     name = "Main navigation controls",
-    description = "Adds persistent reorder and show/hide controls for the main bottom tabs. Keeps Library, Profile and native Writing availability intact.",
+    description = "Adds persistent reorder and show/hide controls for the main bottom tabs. Opens Library at launch when Featured is hidden. Keeps Library, Profile and native Writing availability intact.",
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
@@ -105,6 +107,14 @@ val mainNavigationControlsPatch = patch(
                     method.hookAt(index, "invoke-static/range { p0 .. p0 }, $HOOKS->resume($ACTIVITY)V")
                 }
         }
+        MainLaunchScreenFingerprint.let {
+            val store = it.instructionMatches.first().index
+            val screen = (it.method.implementation!!.instructions[store] as OneRegisterInstruction).registerA
+            it.method.hookAt(store, """
+                invoke-static { v$screen }, $HOOKS->startTab(I)I
+                move-result v$screen
+            """)
+        }
     }
 }
 
@@ -123,4 +133,16 @@ private object MainOperationVisibilityFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("I"),
     filters = listOf(fieldAccess(type = "Lcom/qidian/Int/reader/view/MainOperationView;")),
+)
+
+/** Stores the screen WebNovel opens at launch in the static current-screen field, then schedules launch reporting. */
+private object MainLaunchScreenFingerprint : Fingerprint(
+    definingClass = MAIN,
+    returnType = "V",
+    parameters = listOf("Landroid/content/Intent;"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.SPUT, definingClass = MAIN, type = "I"),
+        literal(1200L),
+        methodCall(definingClass = "Landroid/view/View;", name = "postDelayed"),
+    ),
 )

@@ -34,6 +34,12 @@ public final class NavigationPolicyCheck {
                 require(NavigationPolicy.visibility(tab, 0, Collections.emptySet()) == 0, "Reset/re-show restores native visibility");
             }
         }
+        require(NavigationPolicy.startTab(1, new HashSet<>(Arrays.asList("tabFeature"))) == 0,
+                "Launch on Library when WebNovel picks hidden Featured");
+        require(NavigationPolicy.startTab(1, new HashSet<>(Arrays.asList("tabWrite", "tabExplore"))) == 1,
+                "Keep WebNovel's Featured launch while Featured is shown");
+        require(NavigationPolicy.startTab(0, new HashSet<>(Arrays.asList("tabFeature"))) == 0,
+                "Keep WebNovel's Library launch");
         require(NavigationPolicy.hidden(null).isEmpty(), "Unset hidden choices must be stock");
         require(NavigationPolicy.visibility("tabLibrary", 0, new HashSet<>(STOCK)) == 0, "Library remains reachable even with unsanitized choices");
         require(NavigationPolicy.visibility("tabProfile", 0, new HashSet<>(STOCK)) == 0, "Profile remains reachable even with unsanitized choices");

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- **Hide popups** adds a separate **Hide Featured Works page** switch, on by default. It stops the full-screen Featured Works page at launch and its shortcut above the bottom tabs. Reopen the app after changing it.
+
+### Fixed
+
+- **Main navigation controls** opens Library at launch when Featured is hidden, instead of the hidden Featured page.
+
 ## 1.0.1
 
 ### Added
