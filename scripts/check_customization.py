@@ -27,6 +27,8 @@ def main():
     parser.add_argument("--scope", choices=("all", "theme", "reader", "timer", "library", "privacy"), default="all", help="Theme scopes skip fonts; reader/timer open a Library book; privacy checks Firebase collection")
     parser.add_argument("--material-you", choices=("on", "off"), help="Require this persisted Material You choice")
     parser.add_argument("--reader-theme", choices=("on", "off"), help="Require this reader palette behavior; saved native presets must remain unchanged")
+    parser.add_argument("--amoled", choices=("on", "off"), help="Require this persisted AMOLED choice; backgrounds must be black only while dark mode is on")
+    parser.add_argument("--dark", choices=("on", "off"), help="Require WebNovel's tracked dark mode to be this state, so AMOLED checks cannot pass vacuously")
     parser.add_argument("--reward-timer", choices=("disabled", "native"), help="Require this saved corner reward-timer behavior; does not change preferences or credit rewards")
     parser.add_argument("--ads", choices=("hidden", "native"), help="Require this saved Hide ads behavior on Library recommendations")
     parser.add_argument("--firebase-analytics", choices=("disabled", "native"), help="Require the installed Firebase Analytics deactivation policy without changing it")
@@ -85,7 +87,7 @@ def main():
         run(args.adb, "install", "-r", signed)
         try:
             scenario = ["-e", "scope", args.scope]
-            for key in ("material_you", "reader_theme", "ui_font", "reader_font", "reward_timer", "ads", "firebase_analytics"):
+            for key in ("material_you", "reader_theme", "amoled", "dark", "ui_font", "reader_font", "reward_timer", "ads", "firebase_analytics"):
                 value = getattr(args, key)
                 if value:
                     scenario += ["-e", key, value]

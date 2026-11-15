@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.5
+
+### Added
+
+- **AMOLED dark theme** turns the main dark mode background, bottom bar, reader pages and reader header pure black while WebNovel's dark mode is on. Switch it under **Patch controls > Appearance**; it starts on and works with or without **Material You colors**. Cards, dialogs, reader menus and Flutter/WebView screens keep their stock colors, and downloaded reader-theme artwork is replaced by black while it is active.
+
 ## 1.0.4
 
 ### Added

@@ -9,7 +9,7 @@ Solo Patches targets only WebNovel `com.qidian.Int.reader` **8.24.2 APKM**. Publ
 - `scripts/`: offline regression checks, opt-in device probes, release preparation and the relocated `generate_patches_readme.py` catalog generator. The Kotlin patch-list generator lives under `patches/src/main/kotlin/util/`.
 - JDK 21, Android SDK with `ANDROID_HOME` configured, Python 3, and the pinned Morphe Desktop CLI 2.1.1 for the recorded patching flow. Gradle's upstream plugin needs GitHub Packages read access through `GITHUB_ACTOR` and `GITHUB_TOKEN`; supply them privately in the process environment, never in tracked files or reports.
 
-Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The current release version is `1.0.4` (the default in `build.gradle.kts`). A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
+Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The current release version is `1.0.5` (the default in `build.gradle.kts`). A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
 
 The historical lab has this repository inside a `morphe-work` directory, with sibling `tools/`, `apk/` and `out/` directories. Those paths below describe that layout, not files shipped by this repository. Configure Java and Android SDK in your shell; the private lab environment file is not a prerequisite to share or source from unreviewed instructions. Never check in app APK/APKM inputs, patched APKs, signing private keys, credentials or device/account dumps.
 
@@ -32,9 +32,9 @@ This single-bundle command selects the local controls and optional Firebase Anal
 ```sh
 tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
   -jar tools/morphe-desktop-2.1.1-all.jar patch --validate --exclusive \
-  -p solo-patches-publish/patches/build/libs/patches-1.0.4.mpp \
+  -p solo-patches-publish/patches/build/libs/patches-1.0.5.mpp \
   -e 'Hide ads' -e 'Hide popups' -e 'WebNovel GmsCore compatibility' \
-  -e 'Material You colors' -e 'Main navigation controls' \
+  -e 'Material You colors' -e 'AMOLED dark theme' -e 'Main navigation controls' \
   -e 'Disable reader reward timer' -e 'Disable Firebase Analytics' -e 'Copy and translate' \
   -o out/webnovel-8.24.2-solo-integrated.apk \
   -r out/solo-integrated-result.json apk/webnovel-8.24.2.apkm
@@ -102,10 +102,13 @@ Use **Profile > Settings > Patch controls** to choose each scenario before a pro
 2. Disable only reader Material You; run with `--material-you on --reader-theme off` to check native preset restoration.
 3. Enable the reader choice again, disable app Material You; run with `--material-you off --reader-theme on` to check the parent dependency.
 4. Check native app/reader light and dark modes and restore Follow System Appearance when that was the owner's prior selection.
+5. For **AMOLED dark theme**, run `--amoled on --dark on`, `--amoled off --dark on` and `--amoled on --dark off` in both `theme` and `reader` scopes, and once more with Material You app and reader colors on. `--dark` fails the run when WebNovel's tracked dark mode differs, so a light-mode run cannot pass as an AMOLED check.
 
 The `reader` scope opens the first visible Library book, so normal reading/history can update. It checks actual WTextView/page background colors, not chapter text, and requires a solid native page background and covered WTextView mode. `--scope theme` skips live book navigation. Both skip deferred font checks. The runner installs/removes only its own `app.saketh.webnovel.check` probe, restarts WebNovel without clearing data, and neither writes customization preferences nor inspects account/consent data.
 
 Material You hooks native skin lookups, XML backgrounds and resource-ID resolution. Android 14+ reader colors use system surface/on-surface/on-surface-variant/primary roles; Android 12/13 use neutral/accent tonal equivalents. App aliases and ARGB mappings preserve alpha; reader text uses opaque roles; stateful selectors preserve states. Navigation vectors retain path alpha and selected/inactive states. Covers and downloaded app artwork stay native; reader background artwork is hidden only while the override is active, without deleting saved choices/files. Decorative gradients, bitmaps, WebView and Flutter surfaces may remain stock. This is color adaptation, not a Material 3 widget/layout replacement.
+
+**AMOLED dark theme** shares those hooks and works without Material You. While WebNovel's dark mode is on and its switch is on, `neutral_surface`, `bottomBar_color_surface` and `reader_color_background` resolve to black, and the reader page and header replace their night color or theme artwork with black. Cards, dialogs, reader menus and Flutter/WebView screens stay stock. In dark mode it takes precedence over Material You for those surfaces.
 
 Android references: [color roles](https://developer.android.com/reference/android/R.color#system_surface_dark), [dynamic colors](https://developer.android.com/develop/ui/views/theming/dynamic-colors), [document picker](https://developer.android.com/training/data-storage/shared/documents-files), [Typeface](https://developer.android.com/reference/android/graphics/Typeface).
 
@@ -172,7 +175,7 @@ The optional catalog command is `python3 scripts/generate_patches_readme.py solo
 The patch-list generator requires exactly one non-source/non-javadoc `.mpp` in `patches/build/libs/`, reads its real manifest, and rejects ambiguity or a missing `Version` before replacing metadata. After building, its isolated regression check needs the actual bundle, CLI and a Gson JAR on the JVM classpath:
 
 ```sh
-python3 scripts/check_patch_list_generator.py 'patches/build/libs/patches-1.0.4.mpp:../tools/morphe-desktop-2.1.1-all.jar:/path/to/gson.jar'
+python3 scripts/check_patch_list_generator.py 'patches/build/libs/patches-1.0.5.mpp:../tools/morphe-desktop-2.1.1-all.jar:/path/to/gson.jar'
 ```
 
 Both generator checks use temporary directories and neither publish nor modify the repository's generated metadata.

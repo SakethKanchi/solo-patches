@@ -50,13 +50,14 @@ Single-bundle CLI patching passed locally. Manager installation and fresh Google
 
 ## Patches list
 
-The bundle contains **12 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
+The bundle contains **13 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
 
 | Patch | What it does |
 | --- | --- |
 | **Hide ads** | Hides launch promotions, the bottom-bar campaign button, reader ads/placeholders, Library promoted books and the daily recommendation banner. Runtime switch starts on. |
 | **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. A separate switch hides the full-screen Featured Works page. Manual check-in, rating and login dialogs remain. Runtime switches start on. |
 | **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
+| **AMOLED dark theme** | Turns the main dark mode background, bottom bar and reader pages pure black. Only applies while WebNovel's dark mode is on. The Patch controls switch starts on; cards, dialogs, artwork and WebView/Flutter screens stay stock. Works with or without Material You colors. |
 | **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Opens Library at launch when Featured is hidden. Library and Profile remain reachable. |
 | **Copy and translate** | Adds **Copy** and **Translate** to the long-press menu of chapter and paragraph comments and their replies, and hides Dislike. Translates with WebNovel's own machine translation into a language chosen in Patch controls (default: app language). Long-press a book's details page to select, copy or translate its synopsis. Book reviews stay stock; author's note selection does not work yet. |
 | **Disable reader reward timer** | Optional switch that stops the corner controller and ticker, not just its widget. **Enabling it stops timer-based reading rewards.** Starts off; independent reading statistics remain. Battery savings are not measured. |
@@ -110,7 +111,7 @@ Patch bundles require a separate, manually approved release. Community-directory
 - [LSPosed / AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass): runtime dependency **4.3**, under Apache License 2.0.
 - [Morphe](https://github.com/MorpheApp) and its [patches template](https://github.com/MorpheApp/morphe-patches-template): framework, build tooling and repository base.
 - [ReVanced](https://github.com/ReVanced) and [microG](https://github.com/microg): foundational patching/GmsCore work referenced upstream. No provider APK is distributed here.
-- [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise: README and repository-layout references. No hxreborn patch implementation is imported.
+- [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise: README and repository-layout references. hxreborn's AMOLED patches inspired **AMOLED dark theme**. No hxreborn patch implementation is imported.
 - [SysAdminDoc's HushMessenger](https://github.com/SysAdminDoc/HushMessenger) and [HushGram](https://github.com/SysAdminDoc/HushGram): Patch controls design references, not imported runtime code.
 
 ## License

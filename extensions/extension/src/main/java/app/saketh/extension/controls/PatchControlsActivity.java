@@ -24,7 +24,7 @@ public final class PatchControlsActivity extends Activity {
 
     @Override public void onCreate(Bundle state) {
         PatchSettings.initialize(this);
-        boolean dark = PatchSettings.installed("material_you") ? ThemeHooks.isDark()
+        boolean dark = PatchSettings.installed("material_you") || PatchSettings.installed("amoled") ? ThemeHooks.isDark()
                 : (getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK)
                     == Configuration.UI_MODE_NIGHT_YES;
         setTheme(dark ? android.R.style.Theme_Material_NoActionBar : android.R.style.Theme_Material_Light_NoActionBar);
@@ -78,6 +78,8 @@ public final class PatchControlsActivity extends Activity {
         toggle(appearance, "material_you", "Material You colors", "Use wallpaper colors for app accents and backgrounds.", false);
         ui.divider(appearance);
         toggle(appearance, "reader_material_you", "Material You reader", "Use matching colors for reader pages and text. Turn off to restore your saved theme. Reopen the reader to apply.", true);
+        ui.divider(appearance);
+        toggle(appearance, "amoled", "AMOLED dark theme", "Use pure black backgrounds and reader pages while dark mode is on. Reopen affected screens to apply.", true);
         ui.section(body, "NAVIGATION");
         if (PatchSettings.installed("navigation_controls")) {
             NavigationControls.add(body, ui);
@@ -156,9 +158,10 @@ public final class PatchControlsActivity extends Activity {
 
     private void toggle(LinearLayout card, String key, String title, String detail, boolean initial) {
         boolean enabled = PatchSettings.installed(key);
-        boolean appearance = "material_you".equals(key) || "reader_material_you".equals(key);
+        boolean wallpaper = "material_you".equals(key) || "reader_material_you".equals(key);
+        boolean appearance = wallpaper || "amoled".equals(key);
         if (!enabled) detail = "Not included in this APK. Select this patch when rebuilding.";
-        if (appearance && Build.VERSION.SDK_INT < 31) {
+        if (wallpaper && Build.VERSION.SDK_INT < 31) {
             enabled = false;
             detail = "Wallpaper colors require Android 12 or newer.";
         }

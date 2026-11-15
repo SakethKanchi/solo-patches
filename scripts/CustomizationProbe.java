@@ -21,6 +21,8 @@ public final class CustomizationProbe extends Instrumentation {
     private boolean themeScope;
     private String expectedThemeMode;
     private String expectedReaderTheme;
+    private String expectedAmoled;
+    private String expectedDark;
     private boolean readerScreen;
     private boolean timerScope;
     private boolean timerDisabled;
@@ -39,6 +41,8 @@ public final class CustomizationProbe extends Instrumentation {
         readerScreen = "reader".equals(arguments.getString("scope"));
         expectedThemeMode = arguments.getString("material_you");
         expectedReaderTheme = arguments.getString("reader_theme");
+        expectedAmoled = arguments.getString("amoled");
+        expectedDark = arguments.getString("dark");
         timerScope = "timer".equals(arguments.getString("scope"));
         timerDisabled = "disabled".equals(arguments.getString("reward_timer"));
         readerScreen |= timerScope;
@@ -191,8 +195,13 @@ public final class CustomizationProbe extends Instrumentation {
         Method originalSkinColor = skin.getDeclaredMethod("getSkinColor", Context.class, int.class);
         originalSkinColor.setAccessible(true);
         int baseline = (Integer) originalSkinColor.invoke(skin.getMethod("getInstance").invoke(null), context, primary);
+        boolean amoled = (Boolean) settings.getMethod("amoled").invoke(null);
+        if (expectedAmoled != null) require(amoled == "on".equals(expectedAmoled), "AMOLED switch did not persist");
+        boolean dark = (Boolean) theme.getMethod("isDark").invoke(null);
+        if (expectedDark != null) require(dark == "on".equals(expectedDark), "Tracked dark mode differs from --dark");
+        boolean black = amoled && dark;
+        int surface = context.getResources().getIdentifier("neutral_surface", "color", context.getPackageName());
         if (enabled && android.os.Build.VERSION.SDK_INT >= 31) {
-            boolean dark = (Boolean) theme.getMethod("isDark").invoke(null);
             int palette = context.getResources().getIdentifier("system_accent1_" + (dark ? "200" : "700"), "color", "android");
             require(actual == context.getColor(palette), "Accent does not follow the wallpaper palette");
             require(nativeSkinColor == context.getColor(palette), "Native skin colors bypass the wallpaper palette");
@@ -207,7 +216,6 @@ public final class CustomizationProbe extends Instrumentation {
             Method resource = colors.getMethod("g", Context.class, int.class);
             int nativePrimaryId = (Integer) resource.invoke(null, context, primary);
             require(context.getColor(nativePrimaryId) == context.getColor(palette), "Native resource-ID colors bypass the wallpaper palette");
-            int surface = context.getResources().getIdentifier("neutral_surface", "color", context.getPackageName());
             int border = context.getResources().getIdentifier("neutral_border", "color", context.getPackageName());
             int nativeSurface = (Integer) resource.invoke(null, context, surface);
             int nativeBorder = (Integer) resource.invoke(null, context, border);
@@ -215,16 +223,33 @@ public final class CustomizationProbe extends Instrumentation {
                     .getMethod("d", float.class, float.class, int.class, int.class).invoke(null, 1f, 12f, nativeBorder, nativeSurface);
             int surfacePalette = context.getResources().getIdentifier("system_neutral1_" + (dark ? "900" : "10"), "color", "android");
             require(((android.graphics.drawable.GradientDrawable) rounded).getColor().getDefaultColor()
-                    == context.getColor(surfacePalette), "Native rounded backgrounds still use stock colors");
+                    == (black ? 0xff000000 : context.getColor(surfacePalette)), "Native rounded backgrounds still use stock colors");
         } else {
             require(actual == original, "Disabled theme changed an app color");
             require(nativeSkinColor == baseline, "Disabled theme did not restore the native skin color");
+        }
+        int surfaceColor = (Integer) skin.getMethod("getColor", Context.class, int.class).invoke(null, context, surface);
+        int surfaceId = (Integer) theme.getMethod("resourceId", int.class).invoke(null, surface);
+        if (black) {
+            require(surfaceColor == 0xff000000, "AMOLED dark theme left the native background gray");
+            require(context.getColor(surfaceId) == 0xff000000, "AMOLED dark theme left resource-ID backgrounds gray");
+            int bar = context.getResources().getIdentifier("bottomBar_color_surface", "color", context.getPackageName());
+            require((Integer) skin.getMethod("getColor", Context.class, int.class).invoke(null, context, bar) == 0xff000000,
+                    "AMOLED dark theme left the bottom bar gray");
+            int card = context.getResources().getIdentifier("neutral_surface_medium", "color", context.getPackageName());
+            int cardColor = (Integer) skin.getMethod("getColor", Context.class, int.class).invoke(null, context, card);
+            require(cardColor != 0xff000000 && (enabled && android.os.Build.VERSION.SDK_INT >= 31
+                    || cardColor == (Integer) originalSkinColor.invoke(skin.getMethod("getInstance").invoke(null), context, card)),
+                    "AMOLED dark theme changed card surfaces");
+        } else if (!enabled || android.os.Build.VERSION.SDK_INT < 31) {
+            require(surfaceColor == (Integer) originalSkinColor.invoke(skin.getMethod("getInstance").invoke(null), context, surface)
+                    && surfaceId == surface, "Background changed outside AMOLED dark mode");
         }
         verifyNavigation(context, loader, enabled && android.os.Build.VERSION.SDK_INT >= 31,
                 (Boolean) theme.getMethod("isDark").invoke(null));
         boolean readerEnabled = expectedReaderTheme != null ? "on".equals(expectedReaderTheme)
                 : (Boolean) settings.getMethod("readerMaterialYou").invoke(null);
-        verifyReader(context, loader, enabled && readerEnabled && android.os.Build.VERSION.SDK_INT >= 31);
+        verifyReader(context, loader, enabled && readerEnabled && android.os.Build.VERSION.SDK_INT >= 31, amoled);
         int border = context.getResources().getIdentifier("neutral_border", "color", context.getPackageName());
         require((Integer) theme.getMethod("resourceId", int.class).invoke(null, border) == border, "Translucent border became an opaque system color");
         int translucent = (Integer) color.invoke(null, context, border, 0x40224466);
@@ -333,16 +358,19 @@ public final class CustomizationProbe extends Instrumentation {
                     boolean night = (Integer) preferences.getMethod("v").invoke(saved) == 1;
                     boolean enabled = (Boolean) loader.loadClass("app.saketh.extension.controls.PatchSettings")
                             .getMethod("readerMaterialYou").invoke(null);
+                    boolean amoled = (Boolean) loader.loadClass("app.saketh.extension.controls.PatchSettings")
+                            .getMethod("amoled").invoke(null);
                     int expectedText = enabled ? readerRole(context, night, "on_surface") : (Integer) loader.loadClass("wp.d")
                             .getMethod("a", Context.class, int.class).invoke(null, current,
                                     context.getResources().getIdentifier("reader_color_text", "color", context.getPackageName()));
-                    int expectedBackground = enabled ? readerRole(context, night, "surface") : night ? context.getColor(context.getResources()
+                    int expectedBackground = amoled && night ? 0xff000000 : enabled ? readerRole(context, night, "surface") : night ? context.getColor(context.getResources()
                             .getIdentifier("reader_color_background_night", "color", context.getPackageName()))
                             : (Integer) preferences.getMethod("j").invoke(saved);
                     require(body.getCurrentTextColor() == expectedText, "Actual visible reader text retains the wrong palette");
-                    require(background.getBackground() instanceof android.graphics.drawable.ColorDrawable
-                            && ((android.graphics.drawable.ColorDrawable) background.getBackground()).getColor() == expectedBackground,
-                            "Actual visible reader page retains the wrong background");
+                    int actualBackground = background.getBackground() instanceof android.graphics.drawable.ColorDrawable
+                            ? ((android.graphics.drawable.ColorDrawable) background.getBackground()).getColor() : 0;
+                    require(actualBackground == expectedBackground, "Actual visible reader page retains the wrong background: "
+                            + Integer.toHexString(actualBackground) + " expected " + Integer.toHexString(expectedBackground));
                     checked[0] = true;
                 } catch (Throwable error) { failure = error; }
             });
@@ -437,13 +465,13 @@ public final class CustomizationProbe extends Instrumentation {
         return context.getColor(context.getResources().getIdentifier(name, "color", "android"));
     }
 
-    private void verifyReader(Context context, ClassLoader loader, boolean enabled) throws Exception {
+    private void verifyReader(Context context, ClassLoader loader, boolean enabled, boolean amoled) throws Exception {
         Class<?> preferences = loader.loadClass("com.qidian.QDReader.components.setting.QDReaderUserSetting");
         Object saved = preferences.getMethod("getInstance").invoke(null);
         boolean night = (Integer) preferences.getMethod("v").invoke(saved) == 1;
         int savedBackground = (Integer) preferences.getMethod("j").invoke(saved);
         int savedText = (Integer) preferences.getMethod("p").invoke(saved);
-        int background = enabled ? readerRole(context, night, "surface") : savedBackground;
+        int background = amoled && night ? 0xff000000 : enabled ? readerRole(context, night, "surface") : savedBackground;
         int text = enabled ? readerRole(context, night, "on_surface") : savedText;
         Class<?> configuration = loader.loadClass("i30.g$a");
         Object provider = null;
@@ -463,7 +491,7 @@ public final class CustomizationProbe extends Instrumentation {
         Class<?> paintState = loader.loadClass("vr.a");
         paintState.getMethod("A0").invoke(null);
         Object state = paintState.getMethod("O").invoke(null);
-        require((Integer) paintState.getMethod("g").invoke(state) == (enabled ? background : savedBackground),
+        require((Integer) paintState.getMethod("g").invoke(state) == background,
                 "Reader canvas background bypasses its palette");
         require(((TextPaint) paintState.getMethod("Y").invoke(state)).getColor() == (enabled ? text : savedText),
                 "Reader canvas text bypasses its palette");
@@ -477,10 +505,10 @@ public final class CustomizationProbe extends Instrumentation {
             }
         }
         backgrounds.getMethod("i", android.widget.FrameLayout.class, Integer.class).invoke(backgroundProvider, page, 6);
-        if (enabled) {
+        if (enabled || amoled && night) {
             require(page.getChildCount() == 0 && page.getBackground() instanceof android.graphics.drawable.ColorDrawable
                     && ((android.graphics.drawable.ColorDrawable) page.getBackground()).getColor() == background,
-                    "Reader page artwork or saved color overrides Material You");
+                    "Reader page artwork or saved color overrides Material You or AMOLED");
         }
         Context styled = new android.view.ContextThemeWrapper(context,
                 context.getResources().getIdentifier("AppTheme_day", "style", context.getPackageName()));
@@ -494,7 +522,7 @@ public final class CustomizationProbe extends Instrumentation {
         int muted = enabled ? readerRole(context, night, "on_surface_variant") : nativeMedium;
         require(title != null && title.getCurrentTextColor() == (enabled ? muted : nativeMedium),
                 "Actual reader header did not adopt or restore its palette");
-        if (enabled) {
+        if (enabled || amoled && night) {
             require(header.getBackground() instanceof android.graphics.drawable.ColorDrawable
                     && ((android.graphics.drawable.ColorDrawable) header.getBackground()).getColor() == background,
                     "Reader header background does not match its page");

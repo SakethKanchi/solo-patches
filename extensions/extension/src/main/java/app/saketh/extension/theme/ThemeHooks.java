@@ -19,7 +19,7 @@ public final class ThemeHooks {
     private static final SparseArray<int[]> TOKENS = new SparseArray<>();
     private static final int[] UNCHANGED = new int[0];
     private static int activeNavigationColor, inactiveNavigationColor;
-    private static final int READER = 1, OPAQUE = 2;
+    private static final int READER = 1, OPAQUE = 2, AMOLED = 4;
     private static int neutralSelection, blueSelection, blueNightSelection;
 
     private ThemeHooks() {}
@@ -31,6 +31,7 @@ public final class ThemeHooks {
 
     public static int color(Context context, int id, int original) {
         int[] token = paletteToken(context, id);
+        if (amoled(token)) return original & 0xff000000;
         int target = paletteId(token, id, false);
         if (target == id) return original;
         int alpha = (token[3] & OPAQUE) != 0 ? 0xff000000 : original & 0xff000000;
@@ -39,11 +40,19 @@ public final class ThemeHooks {
 
     public static int resourceId(int original) {
         Context context = PatchSettings.context;
-        return context == null ? original : paletteId(paletteToken(context, original), original, true);
+        if (context == null) return original;
+        int[] token = paletteToken(context, original);
+        return amoled(token) ? android.R.color.black : paletteId(token, original, true);
     }
 
+    private static boolean materialYou() { return Build.VERSION.SDK_INT >= 31 && PatchSettings.materialYou(); }
+
+    private static boolean amoledActive() { return dark && PatchSettings.amoled(); }
+
+    private static boolean amoled(int[] token) { return token.length != 0 && (token[3] & AMOLED) != 0 && amoledActive(); }
+
     private static int[] paletteToken(Context context, int id) {
-        if (Build.VERSION.SDK_INT < 31 || !PatchSettings.materialYou()) return UNCHANGED;
+        if (!materialYou() && !amoledActive()) return UNCHANGED;
         int[] token;
         synchronized (TOKENS) {
             token = TOKENS.get(id);
@@ -52,11 +61,13 @@ public final class ThemeHooks {
                 TOKENS.put(id, token);
             }
         }
-        return token.length != 0 && (token[3] & READER) != 0 && !PatchSettings.readerMaterialYou() ? UNCHANGED : token;
+        return token;
     }
 
     private static int paletteId(int[] token, int id, boolean opaqueOnly) {
-        if (token.length == 0 || (opaqueOnly && token[2] != 255 && (token[3] & OPAQUE) == 0)) return id;
+        if (token.length == 0 || !materialYou()
+                || ((token[3] & READER) != 0 && !PatchSettings.readerMaterialYou())
+                || (opaqueOnly && token[2] != 255 && (token[3] & OPAQUE) == 0)) return id;
         int target = token[dark ? 1 : 0];
         return target == 0 ? id : target;
     }
@@ -83,6 +94,7 @@ public final class ThemeHooks {
     }
 
     public static int readerBackground(int original) {
+        if (amoledActive()) return 0xff000000;
         return Build.VERSION.SDK_INT >= 34
                 ? readerTone(original, android.R.color.system_surface_light, android.R.color.system_surface_dark)
                 : readerTone(original, android.R.color.system_neutral1_10, android.R.color.system_neutral1_900);
@@ -101,19 +113,22 @@ public final class ThemeHooks {
     }
 
     public static boolean readerPageBackground(FrameLayout view) {
-        if (!PatchSettings.readerMaterialYou() || view == null) return false;
+        if (!ownsReaderBackground() || view == null) return false;
         view.removeAllViews();
         view.setBackgroundColor(readerBackground(0));
         return true;
     }
 
     public static boolean readerChromeBackground(ViewGroup view, ImageView image) {
-        if (!PatchSettings.readerMaterialYou() || view == null || image == null) return false;
+        if (!ownsReaderBackground() || view == null || image == null) return false;
         image.setImageDrawable(null);
         image.setVisibility(View.GONE);
         view.setBackgroundColor(readerBackground(0));
         return true;
     }
+
+    // The night page and chrome paint their stock color or artwork directly, bypassing the renderer palette.
+    private static boolean ownsReaderBackground() { return PatchSettings.readerMaterialYou() || amoledActive(); }
 
     public static void readerLabel(TextView view) {
         if (PatchSettings.readerMaterialYou()) view.setTextColor(readerMuted(view.getCurrentTextColor()));
@@ -167,7 +182,7 @@ public final class ThemeHooks {
         int light, darkTone, flags = 0;
         switch (name) {
             case "reader_color_background":
-                palette = "neutral1"; light = 10; darkTone = 900; flags = READER | OPAQUE; role = "surface"; break;
+                palette = "neutral1"; light = 10; darkTone = 900; flags = READER | OPAQUE | AMOLED; role = "surface"; break;
             case "reader_color_surface":
                 palette = "neutral1"; light = 50; darkTone = 800; flags = READER | OPAQUE; role = "surface"; break;
             case "reader_color_text":
@@ -208,11 +223,11 @@ public final class ThemeHooks {
             case "secondary_content_on_emphasis_weak": palette = "accent2"; light = 0; darkTone = 900; break;
             case "secondary_border":
             case "secondary_border_emphasis": palette = "accent2"; light = 500; darkTone = 500; break;
-            case "neutral_surface": palette = "neutral1"; light = 10; darkTone = 900; break;
+            case "neutral_surface": palette = "neutral1"; light = 10; darkTone = 900; flags = AMOLED; break;
             case "bottomBar_color_text":
                 palette = "neutral1"; light = 900; darkTone = 50; break;
             case "bottomBar_color_surface":
-                palette = "neutral1"; light = 50; darkTone = 800; break;
+                palette = "neutral1"; light = 50; darkTone = 800; flags = AMOLED; break;
             case "bottomBar_color_border":
                 palette = "neutral2"; light = 100; darkTone = 700; break;
             // WebNovel deliberately keeps this chrome dark in both native appearance modes.

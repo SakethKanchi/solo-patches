@@ -12,7 +12,6 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.saketh.patches.webnovel.controls.hookAt
-import app.saketh.patches.webnovel.controls.registerFeature
 import app.saketh.patches.webnovel.reader.invalidateCall
 import app.saketh.patches.webnovel.reader.readerPaintFontsFingerprint
 import com.android.tools.smali.dexlib2.Opcode
@@ -36,7 +35,6 @@ private val PALETTE_SETTINGS = mapOf(
 )
 
 internal fun patchReaderColors() {
-    registerFeature("reader_material_you")
     val preferences = mutableClassDefBy(PREFERENCES)
     val nightSetting = ReaderNightSettingFingerprint.method
     // The reader-mode getter delegates to the persisted night setting.
