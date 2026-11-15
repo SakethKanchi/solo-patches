@@ -12,16 +12,24 @@ import app.morphe.patcher.patch.resourceXml
 import app.morphe.patcher.resource.ResourceType
 import app.morphe.patcher.resourceLiteral
 import app.morphe.patcher.util.findFreeRegister
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
 import app.saketh.patches.webnovel.controls.patchControlsRuntime
 import app.saketh.patches.webnovel.controls.registerFeature
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val COMMENT_MENU_LAYOUT = "reply_main_item_click_content_pop_window"
 private const val COMMENT_ACTIONS = "Lapp/saketh/extension/comments/CommentActions;"
+private const val BOOK_SYNOPSIS = "Lapp/saketh/extension/comments/BookSynopsis;"
+private const val NATIVE_HTTP_RESULT = "Lcom/qidian/Int/reader/bridge/plugins/NetworkPlugin\$apiSubscriber\$1;"
+private const val FLUTTER_PAGE = "Lcom/qidian/Int/reader/flutter/HwFlutterActivity;"
 
 /** Builds the long-press menu (Delete, Dislike, Report) of chapter and paragraph comments and replies. */
 private object CommentMenuFingerprint : Fingerprint(
@@ -43,8 +51,8 @@ val copyTranslatePatch = patch(
     name = "Copy and translate",
     description = "Adds Copy and Translate to the long-press menu of chapter and paragraph comments " +
         "and their replies, using WebNovel's own machine translation, and hides Dislike. " +
-        "The target language is chosen in Patch controls or the translation window. Makes the full " +
-        "author's note selectable so links and text can be copied. Book reviews and descriptions are not covered.",
+        "The target language is chosen in Patch controls or the translation window. Long-press a " +
+        "book's details page to select, copy or translate its synopsis. Book reviews are not covered.",
     default = true,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
@@ -154,5 +162,40 @@ val copyTranslatePatch = patch(
                 """,
             )
         }
+
+        // Book details are Flutter. Flutter fetches them through the native HTTP bridge, so the
+        // extension keeps each synopsis it sees there.
+        mutableClassDefBy(NATIVE_HTTP_RESULT).methods.single {
+            it.name == "onNext" && it.parameterTypes == listOf("Lorg/json/JSONObject;")
+        }.addInstructions(0, "invoke-static { p1 }, $BOOK_SYNOPSIS->seen(Lorg/json/JSONObject;)V")
+
+        // Every Flutter page watches touches for a long press, which opens the open book's synopsis.
+        val flutterPage = mutableClassDefBy(FLUTTER_PAGE)
+        val touch = listOf("Landroid/view/MotionEvent;")
+        check(flutterPage.methods.none { it.name == "dispatchTouchEvent" && it.parameterTypes == touch })
+        flutterPage.methods.add(
+            MutableMethod(
+                ImmutableMethod(
+                    flutterPage.type,
+                    "dispatchTouchEvent",
+                    touch.map { ImmutableMethodParameter(it, emptySet(), null) },
+                    "Z",
+                    AccessFlags.PUBLIC.value,
+                    emptySet(),
+                    emptySet(),
+                    MutableMethodImplementation(3),
+                ),
+            ).apply {
+                addInstructions(
+                    0,
+                    """
+                        invoke-static { p0, p1 }, $BOOK_SYNOPSIS->touch(Landroid/app/Activity;Landroid/view/MotionEvent;)V
+                        invoke-super { p0, p1 }, ${flutterPage.superclass}->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+                        move-result v0
+                        return v0
+                    """,
+                )
+            },
+        )
     }
 }

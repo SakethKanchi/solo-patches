@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.4
+
+### Added
+
+- **Copy and translate** shows a book's synopsis in a selectable dialog when you long-press its details page. Select any part, such as a Discord or Patreon link, or use **Copy** or **Translate**. Wait until the details page has loaded before long-pressing.
+
+### Known issues
+
+- The full author's note sheet at the end of a chapter opens, but its text still cannot be selected.
+
 ## 1.0.3
 
 ### Added

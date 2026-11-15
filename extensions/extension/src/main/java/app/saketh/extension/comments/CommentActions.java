@@ -56,14 +56,14 @@ public final class CommentActions {
         return context.getResources().getIdentifier(name, "id", context.getPackageName());
     }
 
-    private static void copy(Context context, String text) {
+    static void copy(Context context, String text) {
         ClipboardManager clipboard = (ClipboardManager) context.getSystemService(Context.CLIPBOARD_SERVICE);
-        clipboard.setPrimaryClip(ClipData.newPlainText("WebNovel comment", text));
+        clipboard.setPrimaryClip(ClipData.newPlainText("WebNovel text", text));
         // Android 13 and newer confirm clipboard writes themselves.
         if (Build.VERSION.SDK_INT < 33) Toast.makeText(context, "Copied", Toast.LENGTH_SHORT).show();
     }
 
-    private static void translate(Context context, String text) {
+    static void translate(Context context, String text) {
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle("Translation")
                 .setMessage("")
