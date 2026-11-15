@@ -50,7 +50,7 @@ Single-bundle CLI patching passed locally. Manager installation and fresh Google
 
 ## Patches list
 
-The bundle contains **11 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
+The bundle contains **12 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
 
 | Patch | What it does |
 | --- | --- |
@@ -58,6 +58,7 @@ The bundle contains **11 patches for one app**, including the compatibility depe
 | **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. A separate switch hides the full-screen Featured Works page. Manual check-in, rating and login dialogs remain. Runtime switches start on. |
 | **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
 | **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Opens Library at launch when Featured is hidden. Library and Profile remain reachable. |
+| **Copy and translate** | Adds **Copy** and **Translate** to the long-press menu of chapter and paragraph comments and their replies, and hides Dislike. Translates with WebNovel's own machine translation into a language chosen in Patch controls (default: app language). Makes the full author's note (tap the note at the end of a chapter) selectable. Book reviews and descriptions are Flutter screens and stay stock. |
 | **Disable reader reward timer** | Optional switch that stops the corner controller and ticker, not just its widget. **Enabling it stops timer-based reading rewards.** Starts off; independent reading statistics remain. Battery savings are not measured. |
 | **Disable Firebase Analytics** | Optional build-time deactivation of Firebase Analytics. Does not disable Firebase Auth/FCM, other trackers or anti-tamper reporting. Repatch without it to restore the native collection policy. |
 | **Custom fonts** | Experimental separate UI/reader TTF/OTF imports and resets. Further font work is paused; leave unselected. |

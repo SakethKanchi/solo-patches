@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import app.saketh.extension.comments.TranslateLanguage;
 import app.saketh.extension.theme.ThemeHooks;
 
 public final class PatchControlsActivity extends Activity {
@@ -83,6 +84,12 @@ public final class PatchControlsActivity extends Activity {
         } else {
             body.addView(ui.text("Main navigation controls patch is not included in this APK.", 14, ui.muted, false));
         }
+        ui.section(body, "COMMENTS");
+        if (PatchSettings.installed("copy_translate")) {
+            translateLanguage(ui.card(body));
+        } else {
+            body.addView(ui.text("Copy and translate patch is not included in this APK.", 14, ui.muted, false));
+        }
         ui.section(body, "TYPOGRAPHY");
         if (PatchSettings.installed("custom_fonts")) {
             fonts.add(body, false);
@@ -122,6 +129,29 @@ public final class PatchControlsActivity extends Activity {
         });
         bar.addView(reopen, new LinearLayout.LayoutParams(-2, -2));
         root.addView(bar, new LinearLayout.LayoutParams(-1, -2));
+    }
+
+    private void translateLanguage(LinearLayout card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(ui.dp(56));
+        row.setPadding(ui.dp(16), ui.dp(14), ui.dp(16), ui.dp(14));
+        LinearLayout copy = ui.column();
+        copy.addView(ui.text("Translate comments to", 16, ui.text, true));
+        TextView detail = ui.text("Language for Translate in the comment long-press menu. "
+                + "You can also change it from the translation window.", 13, ui.muted, false);
+        detail.setPadding(0, ui.dp(5), ui.dp(10), 0);
+        copy.addView(detail);
+        row.addView(copy, new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView value = ui.text(TranslateLanguage.label(), 14, ui.accent, true);
+        row.addView(value);
+        row.setContentDescription("Translate comments to " + TranslateLanguage.label());
+        row.setOnClickListener(view -> TranslateLanguage.choose(this, () -> {
+            value.setText(TranslateLanguage.label());
+            row.setContentDescription("Translate comments to " + TranslateLanguage.label());
+            saved.setText("Saved. Applies to the next translation.");
+        }));
+        card.addView(row);
     }
 
     private void toggle(LinearLayout card, String key, String title, String detail, boolean initial) {

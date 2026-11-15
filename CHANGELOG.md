@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3
+
+### Added
+
+- **Copy and translate** adds **Copy** and **Translate** to the long-press menu of chapter and paragraph comments and their replies, and hides **Dislike** there. Translate uses WebNovel's own machine translation and shows the result in a dialog you can copy from. Choose the target language under **Patch controls > Comments** or with **Language** in the translation dialog; the default follows the app language. The full author's note sheet becomes selectable, so Discord or Patreon links can be copied. Book reviews and book descriptions are Flutter screens and are not covered. Where WebNovel shows no long-press menu (for example, for book moderators), neither item appears.
+
 ## 1.0.2
 
 ### Added
