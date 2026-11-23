@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.8
+
+### Added
+
+- **Patch controls > Accounts > Blocked accounts** opens WebNovel's own list of users you blocked. Tap one to open their profile and unblock them.
+
+### Fixed
+
+- **Hide blocked authors' books** no longer stops tag and genre results from loading. When every book on a page was by blocked authors, the list showed "No results" and stopped. It now skips to the next page.
+
 ## 1.0.7
 
 ### Added
