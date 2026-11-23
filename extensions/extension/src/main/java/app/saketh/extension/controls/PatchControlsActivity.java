@@ -13,6 +13,7 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
+import app.saketh.extension.comments.TranslateButton;
 import app.saketh.extension.comments.TranslateLanguage;
 import app.saketh.extension.gifs.GifSearch;
 import app.saketh.extension.theme.ThemeHooks;
@@ -146,7 +147,13 @@ public final class PatchControlsActivity extends Activity {
     }
 
     private void translateLanguage(LinearLayout card) {
-        ui.valueRow(card, "Translate comments to", "Language for Translate in the comment long-press menu. "
+        ui.valueRow(card, "Translate button", "Where Translate appears on comments, reviews and replies.",
+                value -> TranslateButton.choose(this, () -> {
+                    value.setText(TranslateButton.label());
+                    saved.setText("Saved. Reopen the comments to apply.");
+                })).setText(TranslateButton.label());
+        ui.divider(card);
+        ui.valueRow(card, "Translate comments to", "Language for Translate. "
                 + "You can also change it from the translation window.", value -> TranslateLanguage.choose(this, () -> {
                     value.setText(TranslateLanguage.label());
                     saved.setText("Saved. Applies to the next translation.");

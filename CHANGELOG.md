@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.0.9
+
+### Changed
+
+- **Copy and translate** now adds a **Translate** button to book reviews, review replies and chapter and paragraph comments. It sits beside Like by default. **Patch controls > Comments > Translate button** moves it into the ⋯ menu or the paragraph-comment long-press menu instead. The separate Copy item is gone; copy the translation from the translation window.
+
+### Fixed
+
+- Long-pressing a book's details page opens the synopsis when the book was opened from search or another Flutter page. Before, nothing happened there.
+- Long-pressing a review preview on a book's details page no longer also opens that review after the synopsis appears.
+
 ## 1.0.8
 
 ### Added
