@@ -58,7 +58,7 @@ public final class PatchControlsActivity extends Activity {
         scroll.addView(body);
         root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
         setContentView(root);
-        TextView version = ui.text("WEBNOVEL  8.24.2", 12, ui.accent, true);
+        TextView version = ui.text("WEBNOVEL  8.26.0", 12, ui.accent, true);
         version.setPadding(ui.dp(4), ui.dp(14), 0, ui.dp(4));
         body.addView(version);
         saved = ui.text("Changes save automatically.", 13, ui.muted, false);

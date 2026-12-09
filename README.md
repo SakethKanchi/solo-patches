@@ -20,7 +20,7 @@
 
 > This is an independent community source, not an official Morphe patch bundle.
 
-**Supported app:** [WebNovel](https://play.google.com/store/apps/details?id=com.qidian.Int.reader) **8.24.2 APKM** (`com.qidian.Int.reader`). Other versions and input formats are not supported.
+**Supported app:** [WebNovel](https://play.google.com/store/apps/details?id=com.qidian.Int.reader) **8.26.0 APKM** (`com.qidian.Int.reader`). Other versions and input formats are not supported.
 
 ## Contents
 
@@ -40,7 +40,7 @@
    https://gitlab.com/solo-patches/solo-patches
    ```
    You can also import the release's `.mpp` file through **Sources > + > Local**. Local sources need manual updates.
-3. Choose the untouched, publisher-signed **8.24.2 APKM**. Select **WebNovel GmsCore compatibility** and the features you want. Its included signature, certificate and GmsCore dependencies are automatic. Leave **Custom fonts** unselected unless testing it.
+3. Choose the untouched, publisher-signed **8.26.0 APKM**. Select **WebNovel GmsCore compatibility** and the features you want. Its included signature, certificate and GmsCore dependencies are automatic. Leave **Custom fonts** unselected unless testing it.
 4. Keep the GmsCore defaults: `gmsCoreVendor=app.revanced.android.gms` and `mainActivityName=/BaseSignInActivity;`. Google sign-in needs an installed, trusted **`app.revanced.android.gms`** provider; the provider itself is not included. Do not also select duplicate compatibility patches from another source.
 5. Patch and install. Open **Profile > Settings > Patch controls** to customize the app.
 

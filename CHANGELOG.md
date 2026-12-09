@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.0
+
+### Changed
+
+- Patches now target WebNovel **8.26.0**. Patch 8.24.2 with 1.0.9 or earlier.
+- **WebNovel GmsCore compatibility** skips the Credential Manager sign-in that WebNovel 8.26.0 tries first, which only Google Play services can answer. Google sign-in uses the classic flow through GmsCore, as in 8.24.2.
+- **Material You colors** recolors the selected tab's icon and indicator in WebNovel's new bottom bar and side navigation rail.
+- **Main navigation controls** reorders and hides bottom-bar tabs only. The side navigation rail that WebNovel 8.26.0 shows on wide windows keeps its stock order.
+
 ## 1.0.9
 
 ### Changed

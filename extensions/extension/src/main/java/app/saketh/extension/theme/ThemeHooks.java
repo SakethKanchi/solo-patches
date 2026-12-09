@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.util.SparseArray;
@@ -157,14 +158,28 @@ public final class ThemeHooks {
         if (Build.VERSION.SDK_INT < 31 || !PatchSettings.materialYou()) return;
         Drawable icon = view.getDrawable();
         if (icon == null) return;
-        Context context = view.getContext();
+        // Stock vectors encode path alpha; mutate only this instance, never downloaded theme artwork.
+        icon.mutate().setTint(navigationColor(view.getContext(), active));
+    }
+
+    /** Recolors the selected tab's accent icon tint and indicator pill; neutral labels and icons stay stock. */
+    public static void indicatorNavigation(View tab, ImageView icon) {
+        if (Build.VERSION.SDK_INT < 31 || !PatchSettings.materialYou() || !tab.isSelected()) return;
+        int accent = navigationColor(icon.getContext(), true);
+        icon.setImageTintList(ColorStateList.valueOf(accent));
+        // Same 20% alpha as the stock indicator color.
+        if (icon.getBackground() instanceof GradientDrawable) {
+            ((GradientDrawable) icon.getBackground()).setColor(0x33000000 | (accent & 0x00ffffff));
+        }
+    }
+
+    private static int navigationColor(Context context, boolean active) {
         if (activeNavigationColor == 0) {
             activeNavigationColor = context.getResources().getIdentifier("primary_content", "color", context.getPackageName());
             inactiveNavigationColor = context.getResources().getIdentifier("neutral_content", "color", context.getPackageName());
         }
         int id = active ? activeNavigationColor : inactiveNavigationColor;
-        // Stock vectors encode path alpha; mutate only this instance, never downloaded theme artwork.
-        icon.mutate().setTint(color(context, id, context.getColor(id)) | 0xff000000);
+        return color(context, id, context.getColor(id)) | 0xff000000;
     }
 
     private static int[] resolve(Resources resources, int id) {

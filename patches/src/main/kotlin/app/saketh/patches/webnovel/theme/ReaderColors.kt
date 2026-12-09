@@ -164,7 +164,7 @@ private object ReaderNightSettingFingerprint : Fingerprint(
 /** Paints the reader page background from the active theme, night color or saved palette. */
 private object ReaderPageBackgroundFingerprint : Fingerprint(
     returnType = "V",
-    parameters = listOf("Landroid/widget/FrameLayout;", "Ljava/lang/Integer;"),
+    parameters = listOf("Landroid/widget/FrameLayout;", "Ljava/lang/Integer;", "I", "I"),
     strings = listOf("reader targetView is null"),
 )
 
@@ -187,7 +187,7 @@ private object ReaderHeaderColorsFingerprint : Fingerprint(
 private object ReaderSpanMutedFingerprint : Fingerprint(
     definingClass = "Lcom/yuewen/webnovel/wengine/view/WTextView;",
     returnType = "Ljava/lang/CharSequence;",
-    parameters = listOf("Landroid/text/SpannableString;"),
+    parameters = listOf("Landroid/text/Spannable;"),
     filters = listOf(
         fieldAccess(name = "reader_color_text_medium"),
         methodCall(parameters = listOf("I"), returnType = "I", location = MatchAfterImmediately()),
