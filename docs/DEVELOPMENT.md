@@ -14,7 +14,7 @@ Solo Patches targets only WebNovel `com.qidian.Int.reader` **8.26.0 APKM**. See 
 
 - **Update the source:** Open **Sources > Solo Patches > Update**. If the version still does not appear, download the signed `.mpp` from [Releases](https://github.com/SakethKanchi/solo-patches/releases). Compare its SHA-256 with `SHA256SUMS` and check it against the repository's `morphe-signing.pub` before importing it through **Sources > + > Local**. Update local sources manually.
 - **Update the app:** Updating a patch source does not update WebNovel. Repatch a clean **8.26.0 APKM**. Keep the same package name and APK signing key as your existing patched install. Back up the APK signing key privately. It is separate from the public bundle verification key. If Android reports a signature mismatch, stop. Do not uninstall, clear data or log out to get around it.
-- **Google sign-in:** You do not need rushiranpise's bundle separately. Keep the defaults above and check that a trusted GmsCore provider is installed. The signed v1.2.0 bundle passed CLI patching. Manager installation, fresh Google sign-in and restoring a live Library remain unverified for v1.2.0. WebNovel server changes or forced updates can break sign-in.
+- **Google sign-in:** You do not need rushiranpise's bundle separately. Keep the defaults above and check that a trusted GmsCore provider is installed. The signed v1.3.0 bundle passed CLI patching. Manager installation, fresh Google sign-in and restoring a live Library remain unverified for v1.3.0. WebNovel server changes or forced updates can break sign-in.
 
 WebNovel can restrict accounts that use modified apps. There is no anti-ban protection, and disabling Firebase Analytics does not hide a modified app. These patches do not unlock chapters, bypass purchases or fabricate rewards.
 
@@ -25,7 +25,7 @@ WebNovel can restrict accounts that use modified apps. There is no anti-ban prot
 - `scripts/`: offline regression checks, opt-in device probes, release preparation and the relocated `generate_patches_readme.py` catalog generator. The Kotlin patch-list generator lives under `patches/src/main/kotlin/util/`.
 - JDK 21, Android SDK with `ANDROID_HOME` configured, and Python 3. The build uses the public [Morphe Gradle plugin 2.3.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/releases/tag/v2.3.0) and [Patcher 2.8.2](https://github.com/MorpheApp/morphe-patcher/releases/tag/v2.8.2) from Maven Central. No GitHub Packages credentials are needed.
 
-Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The current release version is `1.2.0` (the default in `build.gradle.kts`). A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
+Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The current release version is `1.3.0` (the default in `build.gradle.kts`). A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
 
 Freshly rebuilt bundles require a Morphe tool with Patcher 2.8.2. The published v1.2.0 bundle retains its original bytes, verification key and Patcher compatibility. Do not replace it with a rebuild.
 
@@ -45,17 +45,18 @@ The bundle is written under `patches/build/libs/`. It includes the pinned compat
 
 ## Patch a local candidate
 
-This example uses the original signed v1.2.0 bundle and the recorded Morphe Desktop CLI 2.1.1. It does not cover bundles built with Patcher 2.8.2. It selects local controls and optional Firebase Analytics deactivation, with deferred fonts unselected. **WebNovel GmsCore compatibility** includes its three dependencies automatically. Adapt the paths to your local tools and files:
+This example uses the signed v1.3.0 bundle and Morphe Desktop CLI 2.6.3, which runs bundles built with Patcher 2.8.2. CLI 2.1.1 cannot run them. It selects local controls and optional Firebase Analytics deactivation, with deferred fonts unselected. **WebNovel GmsCore compatibility** includes its three dependencies automatically. Adapt the paths to your local tools and files:
 
 ```sh
 tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
-  -jar tools/morphe-desktop-2.1.1-all.jar patch --validate --exclusive \
-  -p /path/to/original/patches-1.2.0.mpp \
+  -jar tools/morphe-desktop-2.6.3-all.jar patch --validate --exclusive \
+  -p /path/to/patches-1.3.0.mpp \
   -e 'Hide ads' -e 'Hide popups' -e 'WebNovel GmsCore compatibility' \
   -e 'Material You colors' -e 'AMOLED dark theme' -e 'Main navigation controls' \
   -e 'Disable reader reward timer' -e 'Disable Firebase Analytics' -e 'Copy and translate' \
   -e "Hide blocked authors' books" -e 'GIF search providers' \
-  -e 'Community themes' -e 'Library backup' \
+  -e 'Community themes' -e 'Library backup' -e 'Custom app icon' -e 'Remove startup splash' \
+  -e 'Bottom bar style' -e 'Liquid glass bar' \
   -o out/webnovel-8.26.0-solo-integrated.apk \
   -r out/solo-integrated-result.json apk/webnovel-8.26.0.apkm
 ```
@@ -114,7 +115,7 @@ python3 scripts/check_launch.py
 
 The prior update preserved app data. A publisher-signed installation has a different signer and may reject the update. Stop on a signature mismatch; do not uninstall, clear data or log out to work around it. `check_launch.py` discards its temporary hierarchy through `/dev/null` rather than retaining screen text on the device.
 
-Use **Profile > Settings > Patch controls** to choose each scenario before a probe. Choices save automatically. **Reopen app** recreates the activity stack, not the OS process, and does not clear data or sign out. Restore the owner's choices after testing; do not change global phone settings.
+Use **Profile > Settings > Patch controls** to choose each scenario before a probe. Choices save automatically. After a change that needs it, a **Restart** prompt appears at the bottom. It recreates the activity stack, not the OS process, and does not clear data or sign out. Restore the owner's choices after testing; do not change global phone settings.
 
 ### Appearance
 

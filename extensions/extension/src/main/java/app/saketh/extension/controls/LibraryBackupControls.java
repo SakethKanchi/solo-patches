@@ -36,7 +36,6 @@ final class LibraryBackupControls {
     LibraryBackupControls(Activity activity, ControlsUi ui) { this.activity = activity; this.ui = ui; }
 
     void add(LinearLayout parent) {
-        ui.section(parent, "LIBRARY");
         LinearLayout card = ui.card(parent);
         card.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(16));
         card.addView(ui.text("Save books and their last saved reading positions in a .wnlibrary file. "

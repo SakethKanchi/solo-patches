@@ -8,11 +8,10 @@ import app.morphe.patcher.patch.patch
 import app.saketh.patches.shared.Constants.COMPATIBILITY_WEBNOVEL
 import app.saketh.patches.webnovel.controls.hookAt
 import app.saketh.patches.webnovel.controls.registerFeature
+import app.saketh.patches.webnovel.navigation.bottomBarHeightPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -118,29 +117,12 @@ val communityThemesPatch = patch(
     default = false,
 ) {
     compatibleWith(COMPATIBILITY_WEBNOVEL)
-    dependsOn(communityPalettePatch, communityIconsPatch, navigationAppearanceHooksPatch)
+    dependsOn(communityPalettePatch, communityIconsPatch, navigationAppearanceHooksPatch, bottomBarHeightPatch)
 
     execute {
         registerFeature("community_themes")
         patchCommunityReaderViewport()
         val main = mutableClassDefBy("Lcom/qidian/Int/reader/MainActivity;")
-        main.methods.single { method ->
-            method.parameterTypes == listOf("Z") && method.returnType == "V" &&
-                method.implementation?.instructions.orEmpty().any {
-                    ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == "llBottomNav"
-                }
-        }.apply {
-            // Change only the stock content height. The app adds the system inset afterward.
-            val stockHeight = implementation!!.instructions.withIndex().single {
-                it.value.opcode == Opcode.CONST_16 && (it.value as NarrowLiteralInstruction).narrowLiteral == 64
-            }
-            val register = (stockHeight.value as OneRegisterInstruction).registerA
-            check(implementation!!.instructions[stockHeight.index + 1].opcode == Opcode.INT_TO_FLOAT)
-            hookAt(stockHeight.index + 1, """
-                invoke-static/range { v$register .. v$register }, $HOOKS->bottomTabHeightDp(I)I
-                move-result v$register
-            """)
-        }
         // App content and the stock bottom bar get separate surfaces. The rail uses the third write.
         val homeSurfaces = main.methods.single { method ->
             method.parameterTypes.isEmpty() && method.returnType == "V" &&

@@ -41,13 +41,17 @@ final class ThemeGallery {
         this.appearanceChanged = appearanceChanged;
     }
 
-    void addAppearance(LinearLayout appearance) {
-        LinearLayout entry = ui.column();
-        entry.setPadding(ui.dp(16), ui.dp(4), ui.dp(16), ui.dp(14));
+    void addAppearance(LinearLayout card) {
+        ui.valueRow(card, "Theme", "Light and dark variants with matching reader pages.", value -> showGallery())
+                .setText(themeLabel());
+        ui.divider(card);
+        ui.valueRow(card, "Icon pack", "Bottom tabs and supported reader controls.", value -> showIconPacks())
+                .setText(iconPackLabel(PatchSettings.iconPackStyle()));
+    }
+
+    static String themeLabel() {
         CommunityTheme preset = PatchSettings.communityTheme();
-        button(entry, "Theme Gallery: " + (preset == null ? DEFAULT_PRESET : preset.label), this::showGallery);
-        button(entry, "Icon pack: " + iconPackLabel(PatchSettings.iconPackStyle()), this::showIconPacks);
-        appearance.addView(entry);
+        return preset == null ? DEFAULT_PRESET : preset.label;
     }
 
     private void showGallery() {
@@ -108,7 +112,7 @@ final class ThemeGallery {
         CommunityTheme theme = PatchSettings.communityTheme();
         String current = PatchSettings.iconPackStyle();
         LinearLayout body = ui.column();
-        body.addView(ui.text("Icon packs also change supported app and reader controls. Reopen WebNovel to refresh open screens.",
+        body.addView(ui.text("Icon packs also change supported app and reader controls. Restart WebNovel to refresh open screens.",
                 13, ui.muted, false));
         previewLabel(body, "Bottom bar preview");
         BottomBarPreview bar = new BottomBarPreview(body, theme, theme == null ? null : theme.palette(dark));
@@ -156,15 +160,6 @@ final class ThemeGallery {
 
     private static String selectedStyle(RadioGroup choices) {
         return (String) choices.findViewById(choices.getCheckedRadioButtonId()).getTag();
-    }
-
-    private void button(LinearLayout parent, String label, Runnable open) {
-        Button button = ui.button(label, false);
-        button.setSingleLine(false);
-        button.setOnClickListener(view -> open.run());
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(-1, -2);
-        params.topMargin = ui.dp(8);
-        parent.addView(button, params);
     }
 
     private void showDialog(String title, LinearLayout body, Runnable apply) {

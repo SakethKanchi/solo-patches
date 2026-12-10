@@ -28,8 +28,8 @@ final class NavigationControls {
         LinearLayout card = ui.card(parent);
         LinearLayout header = ui.column();
         header.setPadding(ui.dp(16), ui.dp(16), ui.dp(16), ui.dp(16));
-        header.addView(ui.text("Main bottom tabs", 17, ui.text, true));
-        TextView detail = ui.text("Arrange bottom tabs. Changes apply when you return to the main screen.", 13, ui.muted, false);
+        header.addView(ui.text("Tab order", 17, ui.text, true));
+        TextView detail = ui.text("Changes apply when you return to the main screen.", 13, ui.muted, false);
         detail.setPadding(0, ui.dp(8), 0, ui.dp(12));
         header.addView(detail);
         order = ui.text("", 14, ui.text, false);

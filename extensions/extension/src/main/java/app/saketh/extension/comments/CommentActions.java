@@ -18,6 +18,8 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Translate button of comments, reviews and replies. It goes beside Like, in the ⋯ sheet or in
@@ -26,6 +28,8 @@ import java.util.List;
 public final class CommentActions {
     private static final Class<?>[] TRANSLATE_PARAMETERS = {
             String.class, String.class, ArrayList.class, String.class, Long.class, Long.class};
+    // getIdentifier does a string lookup in the resource table; the IDs never change while the app runs.
+    private static final Map<String, Integer> IDS = new ConcurrentHashMap<>();
 
     private CommentActions() {}
 
@@ -94,9 +98,10 @@ public final class CommentActions {
     private static void besideLike(View root, Object item, String button) {
         View icon = root.findViewById(id(root.getContext(), button));
         if (icon == null) return;
-        String text = text(item, "getContent");
-        icon.setVisibility(!text.isEmpty() && TranslateButton.at(TranslateButton.BESIDE_LIKE) ? View.VISIBLE : View.GONE);
-        icon.setOnClickListener(view -> translate(view.getContext(), text));
+        // List items bind on every scroll; skip the reflective text read while Translate lives elsewhere.
+        String text = TranslateButton.at(TranslateButton.BESIDE_LIKE) ? text(item, "getContent") : "";
+        icon.setVisibility(text.isEmpty() ? View.GONE : View.VISIBLE);
+        if (!text.isEmpty()) icon.setOnClickListener(view -> translate(view.getContext(), text));
     }
 
     /** The item's text from its getter, or "" when it has none. */
@@ -110,7 +115,7 @@ public final class CommentActions {
     }
 
     private static int id(Context context, String name) {
-        return context.getResources().getIdentifier(name, "id", context.getPackageName());
+        return IDS.computeIfAbsent(name, key -> context.getResources().getIdentifier(key, "id", context.getPackageName()));
     }
 
     static void copy(Context context, String text) {

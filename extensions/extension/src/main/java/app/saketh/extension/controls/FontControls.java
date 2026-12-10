@@ -88,7 +88,7 @@ final class FontControls {
         try {
             FontHooks.reset(activity, reader);
             refresh();
-            toast("Original font restored. Reopen app screens to apply it.");
+            toast("Original font restored. Restart WebNovel to apply it.");
         } catch (IOException failure) {
             toast("Could not reset this font. Your choice was kept.");
         }
@@ -114,7 +114,7 @@ final class FontControls {
             activity.runOnUiThread(() -> {
                 if (activity.isFinishing() || activity.isDestroyed()) return;
                 refresh();
-                if (imported) toast("Font imported. Reopen app screens to apply it.");
+                if (imported) toast("Font imported. Restart WebNovel to apply it.");
                 else new AlertDialog.Builder(activity).setTitle("Font not imported")
                         .setMessage("Choose a readable .ttf or .otf font, up to 16 MiB. Your previous font was kept.")
                         .setPositiveButton(android.R.string.ok, null).show();

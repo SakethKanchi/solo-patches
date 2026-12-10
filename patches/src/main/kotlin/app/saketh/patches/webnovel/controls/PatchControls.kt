@@ -23,7 +23,9 @@ internal val patchControlsRuntime = patch {
             }
         }
         resourceXml("res/layout/activity_setting.xml").use { layout ->
-            layout.elementByAttribute("android:id", "@id/content_layout").insertChild(0, "TextView") {
+            // Match WebNovel's own rows: chevron at the end and a divider below.
+            val list = layout.elementByAttribute("android:id", "@id/content_layout")
+            list.insertChild(0, "TextView") {
                 setAttribute("android:id", "@+id/saketh_patch_controls")
                 setAttribute("android:layout_width", "match_parent")
                 setAttribute("android:layout_height", "wrap_content")
@@ -34,7 +36,16 @@ internal val patchControlsRuntime = patch {
                 setAttribute("android:text", "Patch controls")
                 setAttribute("android:textSize", "16sp")
                 setAttribute("android:textColor", "@color/neutral_content")
+                setAttribute("android:drawableEnd", "@drawable/s_c_chevron_right")
+                setAttribute("android:drawableTint", "@color/neutral_content")
                 setAttribute("android:background", "@drawable/item_bg_transparent")
+            }
+            list.insertChild(1, "View") {
+                setAttribute("android:layout_width", "match_parent")
+                setAttribute("android:layout_height", "@dimen/dp_0_5")
+                setAttribute("android:layout_marginStart", "@dimen/dp_16")
+                setAttribute("android:layout_marginEnd", "@dimen/dp_16")
+                setAttribute("android:background", "@color/neutral_border")
             }
         }
         mutableClassDefBy("Lcom/qidian/Int/reader/MainApplication;").methods.single {

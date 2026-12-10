@@ -123,11 +123,6 @@ public final class ThemeHooks {
         bar.setBackgroundColor(theme == null ? original : theme.palette(isAppDark(bar.getContext())).navigationSurface);
     }
 
-    public static int bottomTabHeightDp(int stockDp) {
-        return PatchSettings.iconPack() != null && PatchSettings.context.getResources().getConfiguration().fontScale <= 1f
-                ? 56 : stockDp;
-    }
-
     private static boolean materialYou() { return Build.VERSION.SDK_INT >= 31 && PatchSettings.materialYou(); }
 
     private static boolean amoledActive() { return dark && PatchSettings.amoled(); }

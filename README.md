@@ -14,6 +14,7 @@ Community-made Morphe patches for WebNovel on Android.
 
 - **Community themes:** Pick a theme with light and dark variants, and choose your icon pack separately. [Preview the themes](docs/assets/community-themes.png).
 - **Library backup:** Save books and reading positions to a local file. Restore missing books without duplicates or overwriting existing progress.
+- **App icon and launch:** Pick a seasonal redesign of the WebNovel icon or your own, and open the app without the startup splash.
 - **Reading controls:** Hide ads and popups, rearrange tabs, and translate comments.
 
 [Full patch catalog](patches-list.json)

@@ -472,7 +472,8 @@ val gmsCoreVendorOption by stringOption(
                 // Manifest text rewrites.
                 val manifestFile = get("AndroidManifest.xml")
                 var text = manifestFile.readText()
-                if ("</queries>" in text && vendor !in text)
+                // Match the package entry itself; the vendor already appears in the meta-data written above.
+                if ("</queries>" in text && "<package android:name=\"$vendor\"" !in text)
                     text = text.replace("</queries>", "<package android:name=\"$vendor\"/></queries>")
                 // c2dm rewrite only makes sense for app.revanced/app.morphe style vendors
                 if (!vendor.contains("microg") && !vendor.startsWith("com.google"))

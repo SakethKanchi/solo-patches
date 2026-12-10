@@ -30,7 +30,8 @@ public final class BlockedAuthors {
 
     private static Map<Long, Set<Long>> booksByAuthor = new HashMap<>();
     private static volatile Set<Long> blockedBooks = Collections.emptySet();
-    private static long refreshedAt = -REFRESH_MILLIS;
+    // Volatile so blockChanged can expire the list without waiting for a refresh's network calls.
+    private static volatile long refreshedAt = -REFRESH_MILLIS;
     // ponytail: remembers only the latest emptied page. If two list screens load at once, the other
     // one falls back to the app's "No results" view; keep a set if that ever matters.
     private static volatile Object emptiedPage;
@@ -45,6 +46,7 @@ public final class BlockedAuthors {
             List<?> books = (List<?>) call(data, "getBookInfos");
             if (books == null || books.isEmpty()) return;
             Set<Long> blocked = blockedBooks();
+            if (blocked.isEmpty()) return;
             for (Iterator<?> book = books.iterator(); book.hasNext(); ) {
                 if (blocked.contains(call(book.next(), "getBookId"))) book.remove();
             }
@@ -66,7 +68,7 @@ public final class BlockedAuthors {
     }
 
     /** Called when the user blocks or unblocks someone in the app, so the next results use the new list. */
-    public static synchronized void blockChanged() {
+    public static void blockChanged() {
         refreshedAt = SystemClock.elapsedRealtime() - REFRESH_MILLIS;
     }
 
@@ -76,6 +78,7 @@ public final class BlockedAuthors {
         JSONArray books = data == null ? null : data.optJSONArray("BookInfos");
         if (books == null || books.length() == 0) return;
         Set<Long> blocked = blockedBooks();
+        if (blocked.isEmpty()) return;
         for (int i = books.length() - 1; i >= 0; i--) {
             JSONObject book = books.optJSONObject(i);
             if (book != null && blocked.contains(book.optLong("BookId"))) books.remove(i);
@@ -86,9 +89,18 @@ public final class BlockedAuthors {
      * Returns the book IDs of every blocked author. Responses are unwrapped on network threads, so
      * this fetches synchronously; on the main thread it only returns what is already known.
      */
-    private static synchronized Set<Long> blockedBooks() {
+    private static Set<Long> blockedBooks() {
+        // Checked before taking the lock, so the main thread never waits on another thread's refresh.
+        if (Looper.myLooper() == Looper.getMainLooper() || SystemClock.elapsedRealtime() - refreshedAt < REFRESH_MILLIS) {
+            return blockedBooks;
+        }
+        return refresh();
+    }
+
+    private static synchronized Set<Long> refresh() {
         long now = SystemClock.elapsedRealtime();
-        if (Looper.myLooper() == Looper.getMainLooper() || now - refreshedAt < REFRESH_MILLIS) return blockedBooks;
+        // Another network thread may have refreshed while this one waited for the lock.
+        if (now - refreshedAt < REFRESH_MILLIS) return blockedBooks;
         refreshedAt = now;
         try {
             Object api = networkApi();

@@ -89,6 +89,17 @@ public final class PatchSettings {
         initialize(activity);
         int id = activity.getResources().getIdentifier("saketh_patch_controls", "id", activity.getPackageName());
         View row = activity.findViewById(id);
-        if (row != null) row.setOnClickListener(view -> activity.startActivity(new Intent(activity, PatchControlsActivity.class)));
+        if (row == null) return;
+        row.setOnClickListener(view -> activity.startActivity(new Intent(activity, PatchControlsActivity.class)));
+        // WebNovel draws the settings list on a rounded panel at runtime, but does not clip its rows to it.
+        // Clip the first ancestor with a shaped background so every row's press highlight keeps the round corners.
+        for (android.view.ViewParent parent = row.getParent(); parent instanceof View; parent = parent.getParent()) {
+            View panel = (View) parent;
+            android.graphics.drawable.Drawable background = panel.getBackground();
+            if (background != null && !(background instanceof android.graphics.drawable.ColorDrawable)) {
+                panel.setClipToOutline(true);
+                break;
+            }
+        }
     }
 }

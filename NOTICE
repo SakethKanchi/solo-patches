@@ -46,3 +46,18 @@ https://github.com/LSPosed/AndroidHiddenApiBypass
 License: Apache License 2.0.
 The accompanying license is META-INF/licenses/hiddenapibypass/LICENSE.txt
 inside the patch bundle and patches/src/main/resources/ in this source tree.
+
+The WebNovel Liquid glass bar's cropped backdrop recording was inspired by
+southstar21's Instagram and YouTube Music Liquid Glass renderers:
+https://github.com/southstar21dev/southstar21-patches
+Reference commit: b5de90d960cf7bad0ee802950fa60186eb003a7c
+License: GNU GPL version 3.
+
+The Android 12.0 blur refresh follows the approach described by Morphe's
+YouTube Music glass navigation bar and its shared GlassBackdrop helper:
+https://github.com/MorpheApp/morphe-patches/pull/4542
+https://github.com/MorpheApp/morphe-patches/pull/4621
+License: GNU GPL version 3.
+
+The WebNovel renderer uses its own drawing code. It does not include the
+AndroidLiquidGlass lens, movement, or highlight code by Kyant.

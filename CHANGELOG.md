@@ -1,5 +1,23 @@
 # Changelog
 
+## 1.3.0
+
+### Added
+
+- **Custom app icon** adds redesigns of the WebNovel icon: Midnight, Winter, Spring, Summer, Autumn, Halloween, Christmas and Lunar New Year. Switch between them, or back to the original, in **Patch controls > App icon** without repatching. The **App icon** patch option picks the starting icon, or adds your own from a folder in Morphe's custom icon layout. Themed icons keep the WebNovel W.
+- **Remove startup splash** opens WebNovel without the launch screen. It hides the logo, skips the server's launch promotion and the one-second logo pause, and stops waiting up to 5 seconds for the Featured Works landing page. The first-run guide and notification links still work.
+- **Bottom bar style** adds **Patch controls > Bottom tabs > Style**. Show labels always, only on the selected tab, or never, and set the bar height from 40 to 88 dp. The automatic height is shorter without labels. **Floating bar** makes a tighter pill with round tab highlights. Content scrolls underneath it, and the last item stops above it. **Shrink while scrolling** makes the pill smaller and hides labels as you scroll down in native lists. Scroll back up or tap the pill to restore it. The side rail and WebNovel's downloaded bar skins keep the stock bar.
+- **Liquid glass bar** adds an optional translucent finish to the floating bottom bar, with live blur on Android 12 and later. Turn it on in **Patch controls > Bottom tabs**.
+
+### Changed
+
+- **Patch controls** opens on a short list of groups: Blocking, Appearance, App icon, Bottom tabs, Reader, Comments, Library and Blocked accounts. Each shows its current settings, and tapping it opens that group. Controls for patches you did not select are hidden. A **Restart** prompt appears only after a change needs it.
+
+### Fixed
+
+- **WebNovel GmsCore compatibility** now declares MicroG RE as a package WebNovel can see. Before, Android 11 and newer could hide an installed MicroG RE from WebNovel, and Google sign-in said it was missing.
+- **Hide blocked authors' books** no longer freezes the screen while it refreshes the block list in the background. Searches skip the filter when nobody is blocked.
+
 ## 1.2.0
 
 ### Added
