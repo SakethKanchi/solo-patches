@@ -1,20 +1,22 @@
 # ![Solo Patches](docs/assets/shadow-reader.png)
 
-**Community patches for WebNovel on Android.** Change how the reader looks, back up your Library, and hide ads and popups.
+Community-made Morphe patches for WebNovel on Android.
 
-[![Add to Morphe](https://img.shields.io/badge/Morphe-Add%20this%20source-5b4497?style=for-the-badge)](https://morphe.software/add-source?github=SakethKanchi/solo-patches)
+<p align="center">
+  <a href="https://morphe.software/add-source?github=SakethKanchi/solo-patches">
+    <img src="https://img.shields.io/badge/Morphe-Add%20this%20source-5b4497?style=for-the-badge" alt="Add to Morphe" width="221" height="28">
+  </a>
+</p>
 
 [Releases](https://github.com/SakethKanchi/solo-patches/releases) · [Changelog](CHANGELOG.md) · [Issues](https://github.com/SakethKanchi/solo-patches/issues)
 
 ## What you get
 
-- **Make it yours.** Pick a reader background and mix and match icon packs. Try Catppuccin icons with the Moss theme.
-- **Keep your Library.** Back up books and reading positions to a file. Restore missing books without duplicating them or overwriting existing progress.
-- **Clear the clutter.** Hide ads and popups, rearrange tabs, and translate comments from WebNovel.
+- **Community themes:** Pick a theme with light and dark variants, and choose your icon pack separately. [Preview the themes](docs/assets/community-themes.png).
+- **Library backup:** Save books and reading positions to a local file. Restore missing books without duplicates or overwriting existing progress.
+- **Reading controls:** Hide ads and popups, rearrange tabs, and translate comments.
 
 [Full patch catalog](patches-list.json)
-
-![Light and dark reader previews for Parchment, Midnight, Moss, and Catppuccin](docs/assets/community-themes.png)
 
 ## Install
 
