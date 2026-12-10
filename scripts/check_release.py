@@ -19,6 +19,7 @@ from publish_release import validate_distribution
 
 VERSION = "1.0.0"
 PROJECT = "https://gitlab.com/solo-patches/solo-patches"
+GITHUB_PROJECT = "https://github.com/SakethKanchi/solo-patches"
 
 
 def main():
@@ -88,11 +89,26 @@ def main():
             altered.write_text(json.dumps(changed), encoding="utf-8")
             run(folder / f"bad-source-{field}", "--source-metadata", str(altered), good=False)
 
+        github = folder / "github"
+        run(github, "--project-url", GITHUB_PROJECT)
+        github_source = github / "patches-bundle.json"
+        github_metadata = json.loads(github_source.read_text(encoding="utf-8"))
+        assert github_metadata["page_url"] == f"{GITHUB_PROJECT}/releases/tag/v{VERSION}"
+        assert github_metadata["download_url"] == f"{GITHUB_PROJECT}/releases/download/v{VERSION}/patches-{VERSION}.mpp"
+        assert github_metadata["public_key"] == public_key
+        assert (github / f"patches-{VERSION}.mpp").read_bytes() == bundle.read_bytes()
+        github_repeat = folder / "github-repeat"
+        run(github_repeat, "--project-url", GITHUB_PROJECT + "/", "--source-metadata", str(github_source))
+        assert (github_repeat / "patches-bundle.json").read_bytes() == github_source.read_bytes()
+        run(folder / "bad-mirror-metadata", "--project-url", GITHUB_PROJECT, "--source-metadata", str(source), good=False)
+
         for index, extra in enumerate((
             ("--tag", "v1.0"), ("--tag", "v01.0.0"), ("--tag", "v1.0.0-beta.1"),
             ("--tag", "../v1.0.0"), ("--project-url", "http://gitlab.com/solo/patches"),
             ("--project-url", PROJECT + "?x=1"), ("--project-url", PROJECT + "/../other"),
             ("--project-url", "https://gitlab.com//solo-patches/solo-patches"),
+            ("--project-url", GITHUB_PROJECT + "/releases/tag/v1.0.0"),
+            ("--project-url", GITHUB_PROJECT + ".git"), ("--project-url", GITHUB_PROJECT + "?"),
         )):
             run(folder / f"bad-argument-{index}", *extra, good=False)
         for api, project_id in (("https://example.com/api/v4", "123"), ("https://gitlab.com/api/v4", "../123")):

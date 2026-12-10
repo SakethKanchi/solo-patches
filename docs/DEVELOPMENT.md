@@ -1,15 +1,33 @@
 # Development and local validation
 
-Solo Patches targets only WebNovel `com.qidian.Int.reader` **8.26.0 APKM**. Public installation and safety limits are in the [README](../README.md); contribution rules are in [CONTRIBUTING](../CONTRIBUTING.md). This page preserves the existing local lab methods. Commands below are not evidence that a newly built bundle or a GitLab release has passed those checks.
+Solo Patches targets only WebNovel `com.qidian.Int.reader` **8.26.0 APKM**. See [Installing](#installing) for user guidance and [CONTRIBUTING](../CONTRIBUTING.md) for contribution rules. The local lab commands below do not establish that a new bundle or GitHub release passed those checks.
+
+## Installing
+
+1. Install [Morphe Manager](https://morphe.software). Use [Add to Morphe](https://morphe.software/add-source?github=SakethKanchi/solo-patches) or open **Sources > + > Remote** and enter `https://github.com/SakethKanchi/solo-patches`.
+2. Choose an untouched, publisher-signed **WebNovel 8.26.0 APKM**. Obtain it separately. Solo Patches distributes patch bundles and source code only.
+3. In Expert mode, select **WebNovel GmsCore compatibility** and the other patches you want. The signature, original certificate and GmsCore patches are automatic dependencies. Leave manual certificate options unset, avoid duplicate compatibility patches from other sources, and leave experimental **Custom fonts** unselected.
+4. Keep `gmsCoreVendor=app.revanced.android.gms` and `mainActivityName=/BaseSignInActivity;`. For Google sign-in, install a trusted `app.revanced.android.gms` provider separately. Solo Patches does not supply a provider APK.
+5. Patch and install WebNovel. Open **Profile > Settings > Patch controls** to change runtime settings.
+
+### Updating and troubleshooting
+
+- **Update the source:** Open **Sources > Solo Patches > Update**. If the version still does not appear, download the signed `.mpp` from [Releases](https://github.com/SakethKanchi/solo-patches/releases). Compare its SHA-256 with `SHA256SUMS` and check it against the repository's `morphe-signing.pub` before importing it through **Sources > + > Local**. Update local sources manually.
+- **Update the app:** Updating a patch source does not update WebNovel. Repatch a clean **8.26.0 APKM**. Keep the same package name and APK signing key as your existing patched install. Back up the APK signing key privately. It is separate from the public bundle verification key. If Android reports a signature mismatch, stop. Do not uninstall, clear data or log out to get around it.
+- **Google sign-in:** You do not need rushiranpise's bundle separately. Keep the defaults above and check that a trusted GmsCore provider is installed. The signed v1.2.0 bundle passed CLI patching. Manager installation, fresh Google sign-in and restoring a live Library remain unverified for v1.2.0. WebNovel server changes or forced updates can break sign-in.
+
+WebNovel can restrict accounts that use modified apps. There is no anti-ban protection, and disabling Firebase Analytics does not hide a modified app. These patches do not unlock chapters, bypass purchases or fabricate rewards.
 
 ## Layout and prerequisites
 
 - `patches/src/main/kotlin/app/saketh/patches/`: bytecode/resource patches and compatibility declarations.
 - `extensions/extension/src/main/java/app/saketh/extension/`: injected Java runtime and Patch controls. Keep these internal namespaces unchanged when adjusting public branding.
 - `scripts/`: offline regression checks, opt-in device probes, release preparation and the relocated `generate_patches_readme.py` catalog generator. The Kotlin patch-list generator lives under `patches/src/main/kotlin/util/`.
-- JDK 21, Android SDK with `ANDROID_HOME` configured, Python 3, and the pinned Morphe Desktop CLI 2.1.1 for the recorded patching flow. Gradle's upstream plugin needs GitHub Packages read access through `GITHUB_ACTOR` and `GITHUB_TOKEN`; supply them privately in the process environment, never in tracked files or reports.
+- JDK 21, Android SDK with `ANDROID_HOME` configured, and Python 3. The build uses the public [Morphe Gradle plugin 2.3.0](https://github.com/MorpheApp/morphe-patches-gradle-plugin/releases/tag/v2.3.0) and [Patcher 2.8.2](https://github.com/MorpheApp/morphe-patcher/releases/tag/v2.8.2) from Maven Central. No GitHub Packages credentials are needed.
 
 Run **one heavy job at a time**. Do not overlap Gradle, jadx or patching; the local workstation has previously exhausted memory. The current release version is `1.2.0` (the default in `build.gradle.kts`). A release tag must match the actual bundle manifest and generated patch list, not merely a renamed file.
+
+Freshly rebuilt bundles require a Morphe tool with Patcher 2.8.2. The published v1.2.0 bundle retains its original bytes, verification key and Patcher compatibility. Do not replace it with a rebuild.
 
 The historical lab has this repository inside a `morphe-work` directory, with sibling `tools/`, `apk/` and `out/` directories. Those paths below describe that layout, not files shipped by this repository. Configure Java and Android SDK in your shell; the private lab environment file is not a prerequisite to share or source from unreviewed instructions. Never check in app APK/APKM inputs, patched APKs, signing private keys, credentials or device/account dumps.
 
@@ -23,16 +41,16 @@ From the repository root, with JDK 21 selected:
   buildAndroid --console=plain
 ```
 
-The bundle is written under `patches/build/libs/`. It includes the pinned compatibility sources and their runtime dependency, HiddenApiBypass 4.3. The Java-only extension excludes `kotlin-stdlib`: packaging another copy previously generated conflicting D8 outline classes and broke the signature hook's initialization. Gradle has also reported deprecation notices for a future Gradle 10 upgrade. The imported upstream code retains deprecated Patcher APIs supported by 2.3.0. GPL, upstream notices and the Apache dependency license are packaged under `META-INF/`.
+The bundle is written under `patches/build/libs/`. It includes the pinned compatibility sources and their runtime dependency, HiddenApiBypass 4.3. The Java-only extension excludes `kotlin-stdlib`: packaging another copy previously generated conflicting D8 outline classes and broke the signature hook's initialization. Gradle has also reported deprecation notices for a future Gradle 10 upgrade. GPL, upstream notices and the Apache dependency license are packaged under `META-INF/`.
 
 ## Patch a local candidate
 
-This single-bundle command selects the local controls and optional Firebase Analytics deactivation while leaving deferred fonts unselected. **WebNovel GmsCore compatibility** automatically includes the signature, original-certificate and GmsCore dependencies. Run from the parent `morphe-work` directory, adapting paths only to your reviewed local tools and files:
+This example uses the original signed v1.2.0 bundle and the recorded Morphe Desktop CLI 2.1.1. It does not cover bundles built with Patcher 2.8.2. It selects local controls and optional Firebase Analytics deactivation, with deferred fonts unselected. **WebNovel GmsCore compatibility** includes its three dependencies automatically. Adapt the paths to your local tools and files:
 
 ```sh
 tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
   -jar tools/morphe-desktop-2.1.1-all.jar patch --validate --exclusive \
-  -p solo-patches-publish/patches/build/libs/patches-1.2.0.mpp \
+  -p /path/to/original/patches-1.2.0.mpp \
   -e 'Hide ads' -e 'Hide popups' -e 'WebNovel GmsCore compatibility' \
   -e 'Material You colors' -e 'AMOLED dark theme' -e 'Main navigation controls' \
   -e 'Disable reader reward timer' -e 'Disable Firebase Analytics' -e 'Copy and translate' \
@@ -44,7 +62,7 @@ tools/jdk21/bin/java -Xmx3g -XX:ActiveProcessorCount=2 \
 
 Each `-e` applies to the preceding `-p` bundle; each `-O` applies to the preceding `-e` patch. The included GmsCore patch defaults to `mainActivityName=/BaseSignInActivity;` and `gmsCoreVendor=app.revanced.android.gms`. Do not select duplicate upstream patches from another source. Start with the untouched publisher-signed **8.26.0 APKM**, never an earlier patched output. Keep the APK signing keystore private and backed up; an update needs the same package and signing key. Bundle signing and APK signing are distinct.
 
-Only six upstream source files were imported from [rushiranpise v1.23.1, commit 92c0fca](https://github.com/rushiranpise/morphe-patches/tree/92c0fca0ae103a419c7fc61f9c5b8b38b7d6b82a): the certificate extractor, GmsCore patch/fingerprints, signature patch and two Java hooks. Original package names and attribution are retained. Local changes restrict compatibility to WebNovel 8.26.0, set its activity default and declare the finalizer's dependencies. No unrelated patch catalog or provider APK is included. [Credits](../README.md#credits) identifies direct imports separately from design references.
+Only six upstream source files were imported from [rushiranpise v1.23.1, commit 92c0fca](https://github.com/rushiranpise/morphe-patches/tree/92c0fca0ae103a419c7fc61f9c5b8b38b7d6b82a): the certificate extractor, GmsCore patch/fingerprints, signature patch and two Java hooks. Original package names and attribution are retained. Local changes restrict compatibility to WebNovel 8.26.0, set its activity default and declare the finalizer's dependencies. No unrelated patch catalog or provider APK is included. See [Credits](#credits) for direct imports and design references.
 
 The integrated bundle built with Patcher 2.3.0 and patched the clean APKM with one source and automatic dependencies. That removes the earlier mixed-Patcher source requirement. Fresh device startup/login and Manager installation remain unverified for this integrated output. The previous signed two-source beta and recovery artifacts remain separate, valid evidence for their own builds, not proof for this output. A local build without the private bundle key is unsigned and must not be published as the signed release candidate.
 
@@ -172,15 +190,15 @@ python3 scripts/check_readme_generator.py
 
 It checks literal backslashes, description/version-column alignment and preservation of surrounding README text. The human-written landing page need not be replaced by a generated catalog.
 
-The optional catalog command is `python3 scripts/generate_patches_readme.py solo-patches/solo-patches main patches-list.json README.md`. It requires `PATCHES_START`/`PATCHES_END` HTML-comment markers; the concise landing page deliberately has none, so do not run it there unchanged. The isolated regression check supplies its own marked document.
+The optional catalog generator produces GitLab links for historical catalogs. It needs `PATCHES_START`/`PATCHES_END` HTML-comment markers. The GitHub landing page has no markers, so do not run the generator on it. The isolated regression check supplies its own marked document.
 
-The patch-list generator requires exactly one non-source/non-javadoc `.mpp` in `patches/build/libs/`, reads its real manifest, and rejects ambiguity or a missing `Version` before replacing metadata. After building, its isolated regression check needs the actual bundle, CLI and a Gson JAR on the JVM classpath:
+The patch-list generator requires exactly one non-source/non-javadoc `.mpp` in `patches/build/libs/`. It reads the bundle manifest and rejects ambiguity or a missing `Version` before replacing metadata. Run the Gradle task to regenerate the catalog and check the generator with the build's Patcher version:
 
 ```sh
-python3 scripts/check_patch_list_generator.py 'patches/build/libs/patches-1.2.0.mpp:../tools/morphe-desktop-2.1.1-all.jar:/path/to/gson.jar'
+./gradlew :patches:checkPatchListGenerator
 ```
 
-Both generator checks use temporary directories and neither publish nor modify the repository's generated metadata.
+The Gradle task regenerates `patches-list.json` first. The Python regression checks run in temporary directories and do not publish or replace metadata.
 
 ## Deferred fonts
 
@@ -205,46 +223,104 @@ The opt-in device probe accepts `python3 scripts/check_customization.py --scope 
 
 ## Publish a release
 
-Releases are built, signed and published from a maintainer's machine. Morphe Manager reads root `patches-bundle.json` on `main`, then downloads its `download_url`, so the release asset must exist before `main` points at it. Bundle signing in pinned plugin 2.1.0 uses an **embedded ZIP-comment signature**. `morphe-signing.pub` is the public verification key; keep the private key out of the repository and release assets, and never regenerate it for an ordinary release.
+Build and sign releases on a maintainer's machine. Morphe Manager reads `patches-bundle.json` from `main` and follows `download_url`. Publish and check the assets before `main` advertises the new version.
 
-Run from the repository root, with `VERSION` set to the new version (for example `1.0.0`):
+The pinned plugin embeds the bundle signature in the ZIP comment. Keep the same private bundle signing key for routine releases. Never store it in CI, repository settings, tracked files or release assets. `morphe-signing.pub` is the public verification key.
+
+1. Set `VERSION` to the new release version. Run from the repository root. Supply `MORPHE_SIGNING_KEY` only to the local build. Do not run with shell tracing enabled.
+
+   ```sh
+   MORPHE_SIGNING_KEY="$(cat /path/to/morphe-signing.key)" ./gradlew --no-daemon --max-workers=2 \
+     -Dorg.gradle.parallel=false -Dorg.gradle.jvmargs=-Xmx2g \
+     -Pkotlin.compiler.execution.strategy=in-process "-PreleaseVersion=$VERSION" \
+     :patches:clean :patches:buildAndroid :patches:generatePatchesList \
+     :patches:checkPatchListGenerator :patches:checkBundleSignature
+   ```
+
+   `:patches:checkBundleSignature` runs Morphe Patcher's real verifier against the signed bundle. It also checks that the verifier rejects tampered, unsigned and wrong-key bundles. A build without the private key does not produce a publishable bundle.
+
+2. Stage the verified bundle, the catalog generated from it, the public key and the release notes. Use a new or empty `dist/`. The staging script checks the version and signer, copies the signed bytes unchanged, and refuses to overwrite files. It does not verify the cryptographic signature.
+
+   ```sh
+   python3 scripts/prepare_release.py --tag "v$VERSION" \
+     --project-url https://github.com/SakethKanchi/solo-patches \
+     --bundle "patches/build/libs/patches-$VERSION.mpp" \
+     --patch-list patches-list.json --public-key morphe-signing.pub --notes CHANGELOG.md
+   (cd dist && sha256sum --check SHA256SUMS)
+   ```
+
+   Review the output. Copy `dist/patches-bundle.json` to the repository root. Commit the matching source, `patches-list.json` and `patches-bundle.json`. For repeat staging, use `--source-metadata patches-bundle.json` to require an exact match to the reviewed metadata.
+
+3. Tag the reviewed release commit as `v$VERSION`. Check that `origin` points to `SakethKanchi/solo-patches` on GitHub. Push only `refs/tags/v$VERSION` first. Use [GitHub CLI](https://cli.github.com/manual/gh_release_create) to publish the six staged files. `--verify-tag` requires the tag to exist on GitHub.
+
+   ```sh
+   gh release create "v$VERSION" --repo SakethKanchi/solo-patches --verify-tag \
+     --title "Solo Patches v$VERSION" --notes-file dist/release-notes.md \
+     "dist/patches-$VERSION.mpp" dist/patches-list.json dist/patches-bundle.json \
+     dist/morphe-signing.pub dist/SHA256SUMS dist/release-notes.md
+   ```
+
+   Do not publish app APKs or private keys. Leave existing tags and assets unchanged. Publish corrections under a new version.
+
+4. Download the assets without authentication and compare them with the local stage. Advance `main` only after these checks pass.
+
+   ```sh
+   (
+     set -eu
+     download_dir=$(mktemp -d)
+     for asset in "patches-$VERSION.mpp" patches-list.json patches-bundle.json morphe-signing.pub SHA256SUMS release-notes.md; do
+       curl -q --fail --silent --show-error --location --output "$download_dir/$asset" \
+         "https://github.com/SakethKanchi/solo-patches/releases/download/v$VERSION/$asset"
+     done
+     cmp dist/SHA256SUMS "$download_dir/SHA256SUMS"
+     cd "$download_dir"
+     sha256sum --check SHA256SUMS
+   )
+   ```
+
+### Mirror v1.2.0
+
+Use the original verified `patches-1.2.0.mpp` and its matching `patches-list.json`. Use the repository's `morphe-signing.pub` to check the original signature with `util.VerifyBundleSignatureKt`. Do not rebuild or re-sign the bundle.
+
+From the repository root, set `archive` to the directory with the original bundle and patch list. Set `reviewed_metadata` to the reviewed GitHub `patches-bundle.json` for v1.2.0. This preserves the reviewed date, key and description.
 
 ```sh
-# 1. Build, sign and verify. MORPHE_SIGNING_KEY holds the private bundle-signing key.
-MORPHE_SIGNING_KEY="$(cat /path/to/morphe-signing.key)" ./gradlew -PreleaseVersion=$VERSION \
-  :patches:clean :patches:buildAndroid :patches:generatePatchesList \
-  :patches:checkPatchListGenerator :patches:checkBundleSignature
-
-# 2. Stage the release files into a new, empty dist/.
-python3 scripts/prepare_release.py --tag v$VERSION \
-  --project-url https://gitlab.com/solo-patches/solo-patches \
-  --bundle patches/build/libs/patches-$VERSION.mpp \
-  --patch-list patches-list.json --public-key morphe-signing.pub --notes CHANGELOG.md
-cp dist/patches-bundle.json patches-bundle.json
-
-# 3. Commit patches-bundle.json and patches-list.json, tag v$VERSION, push only the tag.
-# 4. Upload the files and create the GitLab release (GITLAB_TOKEN: token with `api` scope).
-GITLAB_TOKEN=... python3 scripts/publish_release.py --tag v$VERSION
-
-# 5. Push main. Manager now sees the new version.
+notes=$(mktemp)
+git show v1.2.0:CHANGELOG.md > "$notes"
+python3 scripts/prepare_release.py --tag v1.2.0 \
+  --project-url https://github.com/SakethKanchi/solo-patches \
+  --bundle "$archive/patches-1.2.0.mpp" --patch-list "$archive/patches-list.json" \
+  --public-key morphe-signing.pub --notes "$notes" --source-metadata "$reviewed_metadata" \
+  --output dist-v1.2.0-mirror
+cmp "$archive/patches-1.2.0.mpp" dist-v1.2.0-mirror/patches-1.2.0.mpp
+(cd dist-v1.2.0-mirror && sha256sum --check SHA256SUMS)
 ```
 
-`:patches:checkBundleSignature` runs Morphe Patcher's real verifier and rejects tampered, unsigned and wrong-key bundles. `prepare_release.py` checks version, signer and patch-list agreement, writes `patches-$VERSION.mpp`, `morphe-signing.pub`, `patches-list.json`, `patches-bundle.json`, `SHA256SUMS` and `release-notes.md`, and never overwrites existing output. `publish_release.py` uploads those six files to the public generic package `solo-patches/$VERSION`, verifies anonymous downloads, creates the release with `direct_asset_path` links and refuses to modify an existing release. No app APKs are published.
+Use the existing `v1.2.0` tag for the GitHub release. Do not move the tag, replace published assets or use the legacy GitLab publisher.
 
-## GitLab maintainer setup
+## GitHub maintainer setup
 
-The destination is https://gitlab.com/solo-patches/solo-patches. The local `origin` points there. Preserve the remote's initial commit. Use normal fast-forward pushes or reviewed merge requests. Do not force-push over `main`.
+Keep the GitHub repository public so Manager can download assets without authentication. Protect `main` and enable [immutable releases](https://docs.github.com/en/code-security/concepts/supply-chain-security/immutable-releases). Use fast-forward pushes or reviewed pull requests. Do not force-push.
 
-1. Protect `main`. Disable merge-request access to protected CI resources.
-2. Configure protected GitHub Packages read credentials as `GITHUB_ACTOR` and masked/hidden `GITHUB_TOKEN`. The upstream Gradle plugin still requires GitHub Packages even though this project is hosted on GitLab.
-3. Keep package downloads public.
-
-Merge-request jobs run credential-free Python checks. Protected default-branch builds compile patches and regenerate the patch list. These jobs share a heavy-work lock and bounded Gradle settings.
+Run the Python staging and catalog checks without credentials. Signing and release uploads are manual.
 
 ## Community directory and Add to Morphe
 
-The [community directory](https://morphe-patches.software/#submit) accepts public GitHub or GitLab repositories through **Submit a bundle**. Its form checks the default branch, then `main`, `master` and `dev`, for a nonempty `patches-list.json`. Generate the catalog from the actual bundle and publish it with the source before submission. Submit `https://gitlab.com/solo-patches/solo-patches`, identify yourself as the maintainer, and describe the supported WebNovel target. The form has optional email/notes and may require a CAPTCHA. No submission was made during local preparation. Directory maintainers decide inclusion.
+The [community directory](https://morphe-patches.software/#submit) accepts public GitHub or GitLab repositories through **Submit a bundle**. It needs a nonempty `patches-list.json`. Generate the catalog from the actual bundle. Submit `https://github.com/SakethKanchi/solo-patches`, identify yourself as maintainer, and describe the supported WebNovel target. Directory maintainers decide inclusion.
 
 Publish and verify the matching signed `.mpp`, immutable download URLs, public key and root `patches-bundle.json` before advertising installation. Test Manager source discovery and the integrated app's startup/login separately. A directory entry does not make Solo Patches part of the pre-installed Morphe source and does not establish Morphe review or endorsement.
 
-The README follows [hxreborn's header/badge pattern](https://github.com/hxreborn/morphe-patches) and [rushiranpise's installation, patch-list, FAQ and credits structure](https://github.com/rushiranpise/morphe-patches). The Add to Morphe button uses the documented GitLab deep link `https://morphe.software/add-source?gitlab=solo-patches/solo-patches`. This is an install link, not an approval badge. It needs no directory approval, but installation cannot succeed until the referenced release assets exist. See [Morphe's source guide](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md#remote).
+The Add to Morphe button uses the documented [GitHub source link](https://github.com/MorpheApp/morphe-manager/blob/main/docs/patch-sources.md#remote). The link does not require a directory entry. Installation still requires the published release assets.
+
+## Credits
+
+- [rushiranpise and contributors](https://github.com/rushiranpise/morphe-patches): the included signature, certificate and GmsCore sources and Java runtime hooks. Solo Patches uses [v1.23.1, commit `92c0fca`](https://github.com/rushiranpise/morphe-patches/commit/92c0fca0ae103a419c7fc61f9c5b8b38b7d6b82a). Local changes scope the patches to WebNovel, set its activity default and declare compatibility dependencies.
+- [jkennethcarino/adobo](https://github.com/jkennethcarino/adobo) and [L-JINBIN/ApkSignatureKillerEx](https://github.com/L-JINBIN/ApkSignatureKillerEx): signature-hook origins credited by the upstream implementation.
+- [LSPosed / AndroidHiddenApiBypass](https://github.com/LSPosed/AndroidHiddenApiBypass): runtime dependency **4.3** under Apache License 2.0.
+- [Morphe](https://github.com/MorpheApp) and its [patches template](https://github.com/MorpheApp/morphe-patches-template): framework, build tooling and repository base.
+- [ReVanced](https://github.com/ReVanced) and [microG](https://github.com/microg): foundational patching and GmsCore work referenced upstream. Solo Patches does not distribute a provider APK.
+- [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise: documentation and repository layout references. hxreborn's AMOLED patches inspired **AMOLED dark theme**. Solo Patches imports no hxreborn patch code.
+- [Catppuccin](https://github.com/catppuccin/catppuccin): Latte and Mocha palettes under the MIT license. The reader artwork and icons are original.
+- [SysAdminDoc's HushMessenger](https://github.com/SysAdminDoc/HushMessenger) and [HushGram](https://github.com/SysAdminDoc/HushGram): design references for Patch controls. Solo Patches imports no runtime code from either project.
+
+The current shadow-reader banner is original artwork generated for Solo Patches. It contains no official WebNovel art. The project owner supplied the historical header image without a separate artwork license. The code license does not grant rights to third-party artwork.

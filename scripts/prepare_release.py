@@ -53,6 +53,19 @@ def project_url(value):
     return value.rstrip("/")
 
 
+def _release_urls(project, tag, bundle_name):
+    parts = https_url(project)
+    if parts.hostname == "github.com":
+        if (parts.netloc.lower() != "github.com" or "?" in project or "#" in project
+                or not re.fullmatch(r"/[A-Za-z0-9-]+/[A-Za-z0-9_.-]+/?", parts.path)
+                or parts.path.rstrip("/").lower().endswith(".git")):
+            raise ValueError("Use the GitHub repository page URL (https://github.com/OWNER/REPO)")
+        project = f"https://github.com{parts.path.rstrip('/')}"
+        return f"{project}/releases/tag/{tag}", f"{project}/releases/download/{tag}/{bundle_name}"
+    page = f"{project_url(project)}/-/releases/{tag}"
+    return page, f"{page}/downloads/{bundle_name}"
+
+
 def package_url(api_url, project_id, project, version):
     api = https_url(api_url)
     page = https_url(project_url(project))
@@ -116,7 +129,7 @@ def bundle_details(path):
             raise ValueError("Bundle has no valid embedded MorpheSig1 signature")
         decode_base64(public_key, 32)
         decode_base64(signature, 64)
-        # Structural/key-match check only. CI runs the real Patcher verifier before staging.
+        # This checks structure and signer identity. Run the real Patcher verifier before staging.
         return versions[0], public_key
 
 
@@ -135,7 +148,7 @@ def release_files(version):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--tag", required=True)
-    parser.add_argument("--project-url", required=True)
+    parser.add_argument("--project-url", required=True, help="HTTPS GitHub or GitLab repository page")
     parser.add_argument("--bundle", required=True, type=Path)
     parser.add_argument("--patch-list", required=True, type=Path)
     parser.add_argument("--public-key", required=True, type=Path)
@@ -145,7 +158,8 @@ def main():
     args = parser.parse_args()
     try:
         version = version_from_tag(args.tag)
-        project = project_url(args.project_url)
+        bundle_name = f"patches-{version}.mpp"
+        page, download_url = _release_urls(args.project_url, args.tag, bundle_name)
         bundle_version, signing_key = bundle_details(args.bundle)
         if bundle_version != version:
             raise ValueError("Bundle manifest version does not match the exact tag version")
@@ -173,15 +187,14 @@ def main():
         if not isinstance(created_at, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}", created_at):
             raise ValueError("Metadata created_at must be UTC YYYY-MM-DDTHH:MM:SS without an offset")
         datetime.fromisoformat(created_at)
-        page = f"{project}/-/releases/{args.tag}"
-        metadata = {"version": version, "download_url": f"{page}/downloads/patches-{version}.mpp", "created_at": created_at,
+        metadata = {"version": version, "download_url": download_url, "created_at": created_at,
                     "description": description, "public_key": public_key, "page_url": page}
         if source is not None and source != metadata:
             raise ValueError("Reviewed source metadata does not match this tag, bundle, public key, project or release notes")
         if args.output.is_symlink() or (args.output.exists() and (not args.output.is_dir() or any(args.output.iterdir()))):
             raise ValueError("Output must be a new or empty directory; existing releases are never overwritten")
         args.output.mkdir(parents=True, exist_ok=True)
-        for source_path, name in ((args.bundle, f"patches-{version}.mpp"), (args.patch_list, "patches-list.json")):
+        for source_path, name in ((args.bundle, bundle_name), (args.patch_list, "patches-list.json")):
             with source_path.open("rb") as source_stream, (args.output / name).open("xb") as target_stream:
                 shutil.copyfileobj(source_stream, target_stream)
         texts = {"morphe-signing.pub": public_key + "\n", "patches-bundle.json": json.dumps(metadata, ensure_ascii=False, indent=2) + "\n",

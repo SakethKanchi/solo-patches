@@ -3,6 +3,7 @@ extension {
 }
 
 android {
+    compileSdk = 36
     namespace = "app.saketh.extension"
 }
 

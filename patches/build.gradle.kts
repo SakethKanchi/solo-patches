@@ -4,10 +4,10 @@ patches {
     about {
         name = "Solo Patches"
         description = "WebNovel appearance, navigation, Library backup, ad and privacy controls"
-        source = "https://gitlab.com/solo-patches/solo-patches"
+        source = "https://github.com/SakethKanchi/solo-patches"
         author = "sakethkanchi"
-        contact = "https://gitlab.com/solo-patches/solo-patches/-/issues"
-        website = "https://gitlab.com/solo-patches/solo-patches"
+        contact = "https://github.com/SakethKanchi/solo-patches/issues"
+        website = "https://github.com/SakethKanchi/solo-patches"
         license = "GPLv3"
     }
 }
