@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0
+
+### Added
+
+- **Community themes** adds Parchment, Midnight, Moss and Catppuccin with light and dark colors and original reader backgrounds. Go to **Patch controls > Appearance > Theme Gallery** to preview a theme. Choose an **Icon pack** separately to mix styles across the bottom bar and supported Reader and Profile controls. Some Flutter and web screens keep their stock icons.
+- **Library backup** saves books and their last saved reading positions to a `.wnlibrary` file. **Restore Library backup** adds missing books, skips duplicates and keeps existing reading progress. WebNovel may sync restored books to the signed-in account. The file does not include chapter text, downloads or purchases.
+
+Both patches are optional in Morphe. The supported input remains WebNovel **8.26.0 APKM**.
+
 ## 1.1.0
 
 ### Changed

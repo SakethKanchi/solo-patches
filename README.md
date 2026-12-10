@@ -4,7 +4,7 @@
 
 <h1 align="center">Solo Patches</h1>
 
-<p align="center">Ad blocking, appearance and navigation patches for WebNovel, for use with Morphe.</p>
+<p align="center">Appearance, Library backup, navigation and ad blocking patches for WebNovel, for use with Morphe.</p>
 
 <p align="center">
   <a href="https://morphe.software/add-source?gitlab=solo-patches/solo-patches" title="Add Solo Patches to Morphe">
@@ -50,7 +50,7 @@ Single-bundle CLI patching passed locally. Manager installation and fresh Google
 
 ## Patches list
 
-The bundle contains **15 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
+The bundle contains **17 patches for one app**, including the compatibility dependencies. See the generated [patch catalog](patches-list.json) for options and defaults.
 
 | Patch | What it does |
 | --- | --- |
@@ -58,6 +58,8 @@ The bundle contains **15 patches for one app**, including the compatibility depe
 | **Hide popups** | Hides automatic campaigns, sale icons, check-in/rating prompts, notification nags and reader-exit promotions. A separate switch hides the full-screen Featured Works page. Manual check-in, rating and login dialogs remain. Runtime switches start on. |
 | **Material You colors** | Optional native app colors and a separate reader-color override on Android 12+. App theming starts off. Saved native reader presets are preserved; some artwork, gradients and WebView/Flutter surfaces stay stock. |
 | **AMOLED dark theme** | Turns the main dark mode background, bottom bar and reader pages pure black. Only applies while WebNovel's dark mode is on. The Patch controls switch starts on; cards, dialogs, artwork and WebView/Flutter screens stay stock. Works with or without Material You colors. |
+| **Community themes** | Optional Theme Gallery and independent icon packs under **Patch controls > Appearance**. Parchment, Midnight, Moss and Catppuccin include light and dark variants and original reader backgrounds. Icons change in the bottom bar and supported native views. Paid artwork and unlocks remain native. |
+| **Library backup** | Optional **Patch controls > Library** actions save books and reading positions to a `.wnlibrary` file. Restore merges missing books, skips duplicates and preserves existing progress. WebNovel may sync the restored books to the signed-in account. The file contains no chapters, downloads or purchases. |
 | **Main navigation controls** | Reorders bottom tabs and optionally hides Featured, Writing or Explore. Opens Library at launch when Featured is hidden. Library and Profile remain reachable. |
 | **Copy and translate** | Adds a **Translate** button to book reviews, replies and chapter and paragraph comments. Choose where it goes under **Patch controls > Comments**: beside Like (default), in the ⋯ menu, or in the paragraph-comment long-press menu, where Dislike is hidden. Translates with WebNovel's own machine translation into a language chosen in Patch controls (default: app language); copy the result from the translation window. Long-press a book's details page to select, copy or translate its synopsis. Review previews on the details page are Flutter and have no button; tap one to open its review page. Author's note selection does not work yet. |
 | **Hide blocked authors' books** | Removes books by users you blocked from tag and genre results. Searching for a book by name still finds it. Fetches your block list and each blocked user's book list with WebNovel's own requests. Blocks made in the app apply at once; blocks made on the website can take up to a minute. Signed out, nothing is hidden. **Patch controls > Accounts > Blocked accounts** opens WebNovel's own block list, where you can unblock users. |
@@ -114,6 +116,7 @@ Patch bundles require a separate, manually approved release. Community-directory
 - [Morphe](https://github.com/MorpheApp) and its [patches template](https://github.com/MorpheApp/morphe-patches-template): framework, build tooling and repository base.
 - [ReVanced](https://github.com/ReVanced) and [microG](https://github.com/microg): foundational patching/GmsCore work referenced upstream. No provider APK is distributed here.
 - [hxreborn](https://github.com/hxreborn/morphe-patches) and rushiranpise: README and repository-layout references. hxreborn's AMOLED patches inspired **AMOLED dark theme**. No hxreborn patch implementation is imported.
+- [Catppuccin](https://github.com/catppuccin/catppuccin): Latte and Mocha color palettes, under the MIT license. The reader artwork and icons in this bundle are original.
 - [SysAdminDoc's HushMessenger](https://github.com/SysAdminDoc/HushMessenger) and [HushGram](https://github.com/SysAdminDoc/HushGram): Patch controls design references, not imported runtime code.
 
 ## License

@@ -14,6 +14,7 @@ public final class CheckPatchBranches {
     private static final Set<String> TARGETS = Set.of(
             "Lcom/qidian/Int/reader/utils/v;", "Lcom/qidian/QDReader/utils/i;",
             "Lcom/qidian/Int/reader/MainActivity;",
+            "Lcom/qidian/Int/reader/category/CategoryTabFragment;",
             "Lnt/g;",
             "Lcom/google/android/gms/auth/api/signin/internal/SignInHubActivity;",
             "Lapp/saketh/extension/navigation/NavigationHooks;",
@@ -32,6 +33,7 @@ public final class CheckPatchBranches {
             "Lcom/qidian/QDReader/readerengine/view/menu/MenuThemeView;",
             "Lcom/qidian/Int/reader/read/menu/WReaderMenuBottomRowView;",
             "Lapp/saketh/extension/controls/PatchControlsActivity;",
+            "Lapp/saketh/extension/controls/PatchSettings;",
             "Lcom/qidian/Int/reader/fragment/t0$e;");
 
     public static void main(String[] args) throws Exception {
