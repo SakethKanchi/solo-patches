@@ -13,11 +13,39 @@ Community-made Morphe patches for WebNovel on Android.
 ## What you get
 
 - **Community themes:** Pick a theme with light and dark variants, and choose your icon pack separately. [Preview the themes](docs/assets/community-themes.png).
+- **Floating bottom bar:** Turn the bottom tabs into a pill that floats over the page and shrinks while you scroll. Add a liquid glass finish if you like.
+- **App icon and launch:** Pick a seasonal redesign of the WebNovel icon, and open the app without the startup splash.
 - **Library backup:** Save books and reading positions to a local file. Restore missing books without duplicates or overwriting existing progress.
-- **App icon and launch:** Pick a seasonal redesign of the WebNovel icon or your own, and open the app without the startup splash.
 - **Reading controls:** Hide ads and popups, rearrange tabs, and translate comments.
 
-[Full patch catalog](patches-list.json)
+All settings live in **Profile → Settings → Patch controls** inside WebNovel.
+
+## Patches
+
+| Patch | What it does | Default |
+|---|---|:---:|
+| **WebNovel GmsCore compatibility** | Lets Google sign-in work through MicroG. Select it in every build. | |
+| Hide ads | Hides the launch promotion, bottom-bar campaign button, reader banner, chapter-end ad and Library promotions. Rewarded ads stay. | ✓ |
+| Hide popups | Hides campaign popups, floating banners, the auto check-in prompt, notification and rating nags, and reader exit popups. Adds a switch for the Featured Works page. | ✓ |
+| Hide blocked authors' books | Removes books by people you blocked from tag and genre results. | ✓ |
+| Copy and translate | Adds a Translate button to reviews, replies and comments, and lets you copy or translate a book's synopsis. | ✓ |
+| GIF search providers | Choose KLIPY, WebNovel's own search, or GIPHY with your key for comment GIFs. | ✓ |
+| Remove startup splash | Opens straight to the home screen: no logo, launch promotion or landing-page wait. | |
+| Custom app icon | Eight redesigns of the WebNovel icon, switchable in Patch controls. Or use your own. | |
+| Bottom bar style | Hide tab labels, set the bar height, and use a floating pill that shrinks while scrolling. | |
+| Liquid glass bar | A translucent, blurred finish for the floating bar (blur on Android 12+). | |
+| Main navigation controls | Reorder and hide bottom tabs. Opens Library at launch when Featured is hidden. | |
+| Community themes | Parchment, Midnight, Moss and Catppuccin, each with light and dark colors, reader pages and icon packs. | |
+| Material You colors | Wallpaper colors for the app and, optionally, the reader on Android 12+. | |
+| AMOLED dark theme | Pure black backgrounds, bottom bar and reader pages in dark mode. | |
+| Library backup | Export Library books and reading positions to a file, and restore missing ones. | |
+| Disable reader reward timer | Hides the reader's corner timer. Rewards from that timer stop. | |
+| Disable Firebase Analytics | Turns off Firebase Analytics collection. Not ban protection. | |
+| Custom fonts | Import your own fonts for the app and the reader. Experimental; leave it off unless testing. | |
+
+**GmsCore support (MicroG)**, **Spoof app signature** and **Provide Original app certificate** are added automatically by WebNovel GmsCore compatibility. Leave their options at the defaults.
+
+The machine-readable list is in [patches-list.json](patches-list.json).
 
 ## Install
 
