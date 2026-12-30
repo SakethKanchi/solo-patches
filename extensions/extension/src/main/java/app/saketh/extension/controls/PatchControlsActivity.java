@@ -139,7 +139,7 @@ public final class PatchControlsActivity extends Activity {
         if (anyInstalled("navigation_controls", "bottom_bar_style")) {
             ui.hubRow(card, "s_c_layout_grid", "Bottom tabs", tabsSummary(), () -> open(TABS));
         }
-        if (anyInstalled("disable_reward_timer", "custom_fonts")) {
+        if (anyInstalled("disable_reward_timer", "italic_single_quotes", "custom_fonts")) {
             ui.hubRow(card, "s_c_read_page", "Reader", readerSummary(), () -> open(READER));
         }
         if (anyInstalled("copy_translate", "gif_providers")) {
@@ -211,6 +211,9 @@ public final class PatchControlsActivity extends Activity {
 
     private String readerSummary() {
         List<String> parts = new ArrayList<>();
+        if (PatchSettings.installed("italic_single_quotes")) {
+            parts.add(PatchSettings.italicSingleQuotes() ? "Single quotes italic" : "Single quotes original");
+        }
         if (PatchSettings.installed("disable_reward_timer")) {
             parts.add(PatchSettings.disableRewardTimer() ? "Reward timer off" : "Reward timer on");
         }
@@ -259,9 +262,12 @@ public final class PatchControlsActivity extends Activity {
     }
 
     private void reader() {
-        if (PatchSettings.installed("disable_reward_timer")) {
+        if (anyInstalled("italic_single_quotes", "disable_reward_timer")) {
             ui.section(body, "READING");
-            toggle(ui.card(body), "disable_reward_timer", "Disable reading reward timer",
+            LinearLayout reading = ui.card(body);
+            toggle(reading, "italic_single_quotes", "Italicize single quotes",
+                    "Render single-quoted phrases as italic without the quote marks. Reopen the chapter to apply.", true);
+            toggle(reading, "disable_reward_timer", "Disable reading reward timer",
                     "Hide the corner widget and stop its timer. Rewards from this timer stop.", false);
         }
         if (PatchSettings.installed("custom_fonts")) {

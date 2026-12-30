@@ -45,5 +45,7 @@ run "navigation policy" java_check navigation NavigationPolicyCheck \
     "$EXT/navigation/NavigationPolicy.java" scripts/NavigationPolicyCheck.java
 run "font file" java_check font app.saketh.extension.fonts.FontFileCheck \
     "$EXT/fonts/FontFile.java" scripts/FontFileCheck.java
+run "single-quote parser" java_check quotes app.saketh.extension.reader.SingleQuoteParserCheck \
+    "$EXT/reader/SingleQuoteParser.java" scripts/SingleQuoteParserCheck.java
 
 exit $failed
