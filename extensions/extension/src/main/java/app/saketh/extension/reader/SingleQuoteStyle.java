@@ -26,25 +26,40 @@ public final class SingleQuoteStyle {
         for (int i = 0; i < pairs.length; i += 2) {
             int open = pairs[i];
             int close = pairs[i + 1];
-            text.setSpan(new HiddenQuoteSpan(), open, open + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            boolean prevAdjacent = i >= 2 && pairs[i - 1] + 1 == open;
+            boolean nextAdjacent = i + 2 < pairs.length && pairs[i + 2] == close + 1;
+            boolean spaceBeforeOpen = !prevAdjacent && SingleQuoteParser.needsSpaceBeforeOpen(text, open);
+            boolean spaceAfterClose = nextAdjacent || SingleQuoteParser.needsSpaceAfterClose(text, close);
+
+            text.setSpan(new HiddenQuoteSpan(spaceBeforeOpen), open, open + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             text.setSpan(new StyleSpan(Typeface.ITALIC), open + 1, close, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            text.setSpan(new HiddenQuoteSpan(), close, close + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            text.setSpan(new HiddenQuoteSpan(spaceAfterClose), close, close + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
     }
 
     private static final class HiddenQuoteSpan extends ReplacementSpan {
+        private final boolean insertSpace;
+
+        HiddenQuoteSpan(boolean insertSpace) {
+            this.insertSpace = insertSpace;
+        }
+
         @Override
         public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
             if (fm != null && paint != null) {
                 paint.getFontMetricsInt(fm);
             }
-            return 0;
+            if (!insertSpace || paint == null) {
+                return 0;
+            }
+            return Math.max(1, Math.round(paint.measureText(" ")));
         }
 
         @Override
         public void draw(Canvas canvas, CharSequence text, int start, int end,
                 float x, int top, int y, int bottom, Paint paint) {
-            // Intentionally empty: hides the quote mark without shifting character indices.
+            // Intentionally empty: hides the quote mark (optionally leaving a space width)
+            // without shifting character indices.
         }
     }
 }

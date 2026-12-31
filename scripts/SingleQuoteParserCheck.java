@@ -1,8 +1,5 @@
 package app.saketh.extension.reader;
 
-import java.util.ArrayList;
-import java.util.List;
-
 // Run with javac/java as in scripts/run_offline_checks.sh. No Android runtime is needed.
 public final class SingleQuoteParserCheck {
     public static void main(String[] args) {
@@ -27,6 +24,20 @@ public final class SingleQuoteParserCheck {
         expect("'First,' he thought, 'and second.'", "*First,* he thought, *and second.*");
         expect("'Yes' he thought, 'no' she replied.", "*Yes* he thought, *no* she replied.");
 
+        // Missing spaces around quotes (real-world WebNovel formatting)
+        expect(
+                "'Classmates? They are nothing but a collection of rigid pawns on a chessboard.'In her eyes, the ordinary students were not even qualified to warrant her serious attention. Yet this boy walking away from her...'He really is aloof.'",
+                "*Classmates? They are nothing but a collection of rigid pawns on a chessboard.* In her eyes, the ordinary students were not even qualified to warrant her serious attention. Yet this boy walking away from her... *He really is aloof.*"
+        );
+        expect(
+                "'How amusing... is she planning to steal?'Arisu's lips curved into a faint, knowing smile.'Judging by that practiced gait, she is a repeat offender.''I suppose I will play with her a bit later. It just so happens I am in need of a clever little pawn.'",
+                "*How amusing... is she planning to steal?* Arisu's lips curved into a faint, knowing smile. *Judging by that practiced gait, she is a repeat offender.* *I suppose I will play with her a bit later. It just so happens I am in need of a clever little pawn.*"
+        );
+        expect("He thought,'Wait!'She ran.", "He thought, *Wait!* She ran.");
+        expect("Trailing ellipsis\u2026'Hello.'\"Hi!\"", "Trailing ellipsis\u2026 *Hello.* \"Hi!\"");
+        expect("'Yes''No'", "*Yes* *No*");
+        expect("\u2018First.\u2019\u2018Second.\u2019", "*First.* *Second.*");
+
         // Contractions and mid-word apostrophes must stay untouched
         expect("I don't think it's working, you're right.", "I don't think it's working, you're right.");
         expect("'I can't believe it's already over!'", "*I can't believe it's already over!*");
@@ -38,6 +49,7 @@ public final class SingleQuoteParserCheck {
         expect("'That is James' sword.'", "*That is James' sword.*");
         expect("'The students' grades are out!'", "*The students' grades are out!*");
         expect("'Yes' he said.", "*Yes* he said.");
+        expect("'Yes' he thought.'No' she replied.", "*Yes* he thought. *No* she replied.");
 
         // Leading-apostrophe contractions / decades
         expect("Go get 'em and grab James' sword!", "Go get 'em and grab James' sword!");
@@ -45,15 +57,18 @@ public final class SingleQuoteParserCheck {
         expect("'Get 'em!' he shouted.", "*Get 'em!* he shouted.");
         expect("'Cause I said so!'", "*Cause I said so!*");
 
-        // Doubled single quotes (fake double quotes) and empty quotes stay untouched
+        // Doubled single quotes (fake double quotes), triple quotes, and trailing double-close stay untouched
         expect("''Hello'' she said.", "''Hello'' she said.");
         expect("Empty '' quotes.", "Empty '' quotes.");
+        expect("'''Triple''' quotes.", "'''Triple''' quotes.");
+        expect("'Trailing double''", "'Trailing double''");
+        expect("'Trailing double'' next.", "'Trailing double'' next.");
 
         // Unpaired quotes never italicize the rest of the paragraph or cross newlines
         expect("'Unclosed thought without an end.", "'Unclosed thought without an end.");
         expect("'First paragraph\nSecond paragraph'", "'First paragraph\nSecond paragraph'");
 
-        // Brackets and dashes adjacent to quotes
+        // Brackets and dashes adjacent to quotes must not get spurious spaces
         expect("('Quietly') and \u2014'wait'\u2014 now.", "(*Quietly*) and \u2014*wait*\u2014 now.");
 
         // Null / short strings
@@ -71,22 +86,27 @@ public final class SingleQuoteParserCheck {
         }
     }
 
-    /** Renders parsed pairs by replacing hidden quotes with '*' markers for readable assertions. */
+    /** Renders parsed pairs using '*' markers and visual spaces matching SingleQuoteStyle. */
     private static String render(String input) {
         int[] pairs = SingleQuoteParser.findPairs(input);
         if (pairs.length == 0) return input;
-        List<int[]> spans = new ArrayList<>();
-        for (int i = 0; i < pairs.length; i += 2) {
-            spans.add(new int[]{pairs[i], pairs[i + 1]});
-        }
-        StringBuilder out = new StringBuilder(input.length());
+        StringBuilder out = new StringBuilder(input.length() + pairs.length);
         int cursor = 0;
-        for (int[] span : spans) {
-            out.append(input, cursor, span[0]);
+        for (int i = 0; i < pairs.length; i += 2) {
+            int open = pairs[i];
+            int close = pairs[i + 1];
+            boolean prevAdjacent = i >= 2 && pairs[i - 1] + 1 == open;
+            boolean nextAdjacent = i + 2 < pairs.length && pairs[i + 2] == close + 1;
+            boolean spaceBeforeOpen = !prevAdjacent && SingleQuoteParser.needsSpaceBeforeOpen(input, open);
+            boolean spaceAfterClose = nextAdjacent || SingleQuoteParser.needsSpaceAfterClose(input, close);
+
+            out.append(input, cursor, open);
+            if (spaceBeforeOpen) out.append(' ');
             out.append('*');
-            out.append(input, span[0] + 1, span[1]);
+            out.append(input, open + 1, close);
             out.append('*');
-            cursor = span[1] + 1;
+            if (spaceAfterClose) out.append(' ');
+            cursor = close + 1;
         }
         out.append(input, cursor, input.length());
         return out.toString();
